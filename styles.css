@@ -3813,125 +3813,191 @@ canvas {
 }
 
 /* ============================================================
-   GALAXY S24 ULTRA TUNING & USER RESPONSIVE SETTINGS
-   (Does not modify .bottom-nav styling)
+   TUNED FOR 384 x 824 PORTRAIT (Samsung Galaxy S24 Ultra)
+   & REAL-DEVICE FONT/DENSITY SETTINGS (No CSS zoom, .bottom-nav untouched)
    ============================================================ */
 
-/* Galaxy S24 Ultra / Flagship Android (~384px - 440px viewport) */
+body {
+  overflow-x: clip;
+}
+
 @media (max-width: 480px) {
   main {
-    padding: 4px 14px 20px;
+    padding: 4px 12px 20px;
   }
   .topbar {
-    padding: 10px 14px 8px;
+    padding: 10px 12px 8px;
+    gap: 8px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 17px;
+  }
+  .brand-text .t1 {
+    font-size: 15px;
+  }
+  .brand-text .t2 {
+    font-size: 10px;
+  }
+  .car-chip {
+    padding: 4px 10px 4px 5px;
+    gap: 6px;
+  }
+  .car-chip .dot {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .car-chip .name {
+    max-width: 82px;
+    font-size: 12px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
   }
   .wallet-hero {
-    padding: 16px 0 12px;
+    padding: 14px 0 12px;
+    border-radius: 20px;
   }
   .hero-slide {
-    padding: 0 16px;
+    padding: 0 14px;
+  }
+  .wallet-hero-top {
+    gap: 10px;
+  }
+  .wallet-spend-label {
+    font-size: 11px;
+    gap: 5px;
   }
   .wallet-spend-amount {
-    font-size: 31px;
+    font-size: 27px;
+  }
+  .wallet-spend-amount small {
+    font-size: 14px;
+  }
+  .wallet-compare-badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hero-slide-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+  }
+  .hero-slide-icon svg {
+    width: 30px;
+    height: 30px;
+  }
+  .hero-slide-gauge {
+    width: 100px;
+  }
+  .hero-slide-gauge #gaugeSvgHolder {
+    width: 96px;
+    height: 50px;
+  }
+  .hero-slide-gauge #gaugeSvgHolder svg {
+    transform: scale(0.74);
+  }
+  .hero-slide-gauge .gauge-value {
+    font-size: 18px;
+  }
+  .hero-inner-strip {
+    gap: 6px;
+  }
+  .hero-inner-strip .metric-tile {
+    padding: 8px 4px;
+  }
+  .hero-inner-strip .metric-tile .k {
+    font-size: 10px;
+  }
+  .hero-inner-strip .metric-tile .v {
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chart-insights {
+    gap: 6px;
+  }
+  .chart-ins-item {
+    padding: 7px 6px;
+  }
+  .chart-ins-item span {
+    font-size: 9.5px;
+  }
+  .chart-ins-item b {
+    font-size: 12px;
+  }
+  .report-period-seg {
+    width: 100%;
+    min-width: 0;
+  }
+  .report-kpi-card {
+    padding: 10px 12px;
+  }
+  .report-kpi-card .v {
+    font-size: 17.5px;
+  }
+  #view-log.active {
+    padding: 8px 14px calc(18px + var(--nav-h) + var(--safe-b));
+  }
+  .expense-amount-hero {
+    padding: 12px;
+  }
+  .expense-big-input {
+    font-size: 20px !important;
+    height: 46px;
+  }
+  .expense-group-card {
+    padding: 2px 12px;
+  }
+  .expense-group-row {
+    padding: 9px 0;
   }
 }
 
-/* UI Scale / Density (scoped to content only, leaves .bottom-nav untouched) */
+/* Real Font-Size Scaling (works reliably on Android Chrome without breaking fixed/Chart.js) */
+[data-ui-scale="compact"] main .wallet-spend-amount { font-size: 24px; }
 [data-ui-scale="compact"] main .card,
-[data-ui-scale="compact"] main .wallet-hero,
 [data-ui-scale="compact"] main .home-chart-card,
-[data-ui-scale="compact"] main .report-kpi-card {
-  padding-top: 12px;
-  padding-bottom: 12px;
-  border-radius: 16px;
-}
-[data-ui-scale="compact"] main .wallet-spend-amount {
-  font-size: 28px;
-}
-[data-ui-scale="compact"] main .section-title {
-  margin: 14px 0 8px;
-  font-size: 13.5px;
-}
+[data-ui-scale="compact"] main .report-kpi-card { padding: 11px 12px; }
+[data-ui-scale="compact"] main .section-title { font-size: 13px; margin: 14px 0 8px; }
+[data-ui-scale="compact"] main .log-card-title .fuel-name { font-size: 13.5px; }
+[data-ui-scale="compact"] main .log-card-cost { font-size: 13.5px; }
 
-[data-ui-scale="large"] main {
-  font-size: 16px;
-}
-[data-ui-scale="large"] main .wallet-spend-amount {
-  font-size: 36px;
-}
+[data-ui-scale="large"] main .wallet-spend-amount { font-size: 32px; }
+[data-ui-scale="large"] main .section-title { font-size: 16px; }
 [data-ui-scale="large"] main .metric-tile .v,
-[data-ui-scale="large"] main .report-kpi-card .v {
-  font-size: 21px;
-}
-[data-ui-scale="large"] main .log-card-title .fuel-name {
-  font-size: 16px;
-}
+[data-ui-scale="large"] main .report-kpi-card .v { font-size: 20px; }
+[data-ui-scale="large"] main .log-card-title .fuel-name { font-size: 15.5px; }
+[data-ui-scale="large"] main .log-card-cost { font-size: 16px; }
+[data-ui-scale="large"] main .quick-chip { font-size: 13.5px; padding: 8px 13px; }
 
-/* Explicit Layout Mode Overrides from Settings */
-@media (min-width: 768px) {
-  body[data-layout-mode="mobile"] #app {
-    max-width: 430px;
-    margin: 0 auto;
-    padding-left: 0;
-    padding-bottom: calc(var(--nav-h) + var(--safe-b) + 22px);
-  }
-  body[data-layout-mode="mobile"] .desktop-sidebar {
-    display: none;
-  }
-  body[data-layout-mode="mobile"] .bottom-nav {
-    display: flex;
-  }
-  body[data-layout-mode="mobile"] .topbar {
-    justify-content: space-between;
-    padding: 12px 16px 10px;
-  }
-  body[data-layout-mode="mobile"] .topbar .brand {
-    display: flex;
-  }
-  body[data-layout-mode="mobile"] main {
-    padding: 4px 14px 20px;
-  }
-  body[data-layout-mode="mobile"] .home-layout,
-  body[data-layout-mode="mobile"] .stats-charts-grid,
-  body[data-layout-mode="mobile"] .settings-grid,
-  body[data-layout-mode="mobile"] .report-filter-grid,
-  body[data-layout-mode="mobile"] #recentLogsCard,
-  body[data-layout-mode="mobile"] #allLogsCard {
-    display: block;
-  }
-  body[data-layout-mode="mobile"] .report-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  body[data-layout-mode="mobile"] .home-oil-card .price-ticker {
-    display: flex;
-    overflow-x: auto;
-  }
-
-  body[data-layout-mode="tablet"] #app {
-    max-width: 780px;
-    margin: 0 auto;
-    padding-left: 0;
-    padding-bottom: calc(var(--nav-h) + var(--safe-b) + 22px);
-  }
-  body[data-layout-mode="tablet"] .desktop-sidebar {
-    display: none;
-  }
-  body[data-layout-mode="tablet"] .bottom-nav {
-    display: flex;
-  }
-  body[data-layout-mode="tablet"] .topbar {
-    justify-content: space-between;
-  }
-  body[data-layout-mode="tablet"] .topbar .brand {
-    display: flex;
-  }
-  body[data-layout-mode="tablet"] .home-layout {
-    display: block;
-  }
+/* Settings Accordion */
+.settings-accordion {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  padding: 10px 12px;
 }
-
-/* User-Configurable UI Zoom (applies to main & log sheet only, leaves .bottom-nav untouched) */
-main,
-#view-log {
-  zoom: var(--ui-zoom, 1);
+.settings-accordion summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.settings-accordion summary::-webkit-details-marker {
+  display: none;
 }

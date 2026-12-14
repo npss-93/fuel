@@ -21,21 +21,21 @@
       "short_name": "เติมน้ำมัน",
       "description": "เปิดหน้าบันทึกการเติมน้ำมันทันที",
       "url": "./?action=fuel",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "icon-shortcut-fuel.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }]
     },
     {
       "name": "ทริปของฉัน",
       "short_name": "ทริป",
       "description": "ดูและบันทึกทริปการเดินทาง",
       "url": "./?action=trip",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "icon-shortcut-trip.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }]
     },
     {
       "name": "สรุปผล & ประวัติ",
-      "short_name": "สรุปผล",
+      "short_name": "รายงาน",
       "description": "ดูกราฟค่าใช้จ่ายและประวัติการเติม",
       "url": "./?action=stats",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "icon-shortcut-stats.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }]
     }
   ]
 }
