@@ -257,13 +257,14 @@
                   </button>
                   <div class="month-select-wrap">
                     <i class="fas fa-calendar-alt month-cal-ic"></i>
-                    <select
+                    <button
+                      type="button"
                       id="mainMonthFilter"
-                      class="month-select"
-                      onchange="changeMainMonth(this.value)"
+                      class="month-select month-picker-btn"
+                      onclick="openMonthPicker()"
                     >
-                      <!-- รายชื่อเดือนจะถูกสร้างอัตโนมัติ -->
-                    </select>
+                      <span id="mainMonthLabel">เลือกเดือน</span>
+                    </button>
                     <i class="fas fa-chevron-down month-chev-ic"></i>
                   </div>
                   <button
@@ -534,14 +535,6 @@
               </div>
             </div>
 
-            <div class="quick-chips" id="logAmountChips">
-              <button type="button" class="quick-chip mono-chip" data-amt="300" onclick="setQuickFuelAmount(300)">300 ฿</button>
-              <button type="button" class="quick-chip mono-chip" data-amt="500" onclick="setQuickFuelAmount(500)">500 ฿</button>
-              <button type="button" class="quick-chip mono-chip" data-amt="800" onclick="setQuickFuelAmount(800)">800 ฿</button>
-              <button type="button" class="quick-chip mono-chip" data-amt="1000" onclick="setQuickFuelAmount(1000)">1,000 ฿</button>
-              <button type="button" class="quick-chip mono-chip" data-amt="1500" onclick="setQuickFuelAmount(1500)">1,500 ฿</button>
-            </div>
-
             <div class="expense-amount-inputs">
               <div class="field" style="margin-bottom: 0">
                 <label>จำนวนเงิน</label>
@@ -595,12 +588,11 @@
           </div>
 
           <!-- 2) เติมเต็มถัง & โน้ต (อยู่นอกการ์ดยอดเงิน) -->
-          <div class="expense-group-card" style="margin-bottom: 10px">
+          <div class="expense-group-card log-extra-card">
             <div class="expense-group-row">
               <div class="toggle-row">
                 <div>
                   <div class="tl">เติมเต็มถัง</div>
-                  <div class="ts">ใช้คำนวณอัตราสิ้นเปลืองอย่างแม่นยำ</div>
                 </div>
                 <label class="switch"
                   ><input type="checkbox" id="logIsFull" checked /><span
@@ -730,33 +722,26 @@
           <div id="tripDetailPanel" style="display: none"></div>
         </section>
 
-        <!-- ============ STATS / REPORT VIEW (Full Filterable Report) ============ -->
+        <!-- ============ STATS / REPORT VIEW (Clean 3-Tab Architecture) ============ -->
         <section class="view" data-view="stats" id="view-stats">
           <div class="stats-header-row">
             <div class="section-title">รายงาน &amp; สถิติ</div>
-            <div style="display: flex; gap: 8px; align-items: center">
-              <button type="button" class="jump-history-btn" id="resetReportFiltersBtn" style="display: none; color: var(--bad)" onclick="resetReportFilters()">
-                <i class="fas fa-times"></i><span>ล้างตัวกรอง</span>
-              </button>
-              <button type="button" class="jump-history-btn" onclick="document.getElementById('allLogsSection').scrollIntoView({behavior:'smooth'})">
-                <i class="fas fa-history"></i><span>ดูประวัติ ↓</span>
-              </button>
-            </div>
+            <button type="button" class="jump-history-btn" id="resetReportFiltersBtn" style="display: none; color: var(--bad)" onclick="resetReportFilters()">
+              <i class="fas fa-times"></i><span>ล้างตัวกรอง</span>
+            </button>
           </div>
 
-          <!-- Unified Report Filter Bar (กรองทั้ง KPI, สัดส่วนน้ำมัน, กราฟ และประวัติ) -->
-          <div class="card report-filter-card">
-            <div class="report-filter-grid">
-              <div class="log-search-wrap">
-                <i class="fas fa-search log-search-ic"></i>
-                <input
-                  type="text"
-                  id="logSearchInput"
-                  class="log-search-input"
-                  placeholder="ค้นหา ชนิดน้ำมัน, โน้ต, ยอดเงิน..."
-                  oninput="onLogSearchInput(this.value)"
-                />
-              </div>
+          <!-- 3 Main Report Tabs -->
+          <div class="segmented report-main-tabs" id="reportMainTabs">
+            <button type="button" class="active" data-rtab="overview" onclick="setReportTab('overview')">สรุป &amp; กราฟ</button>
+            <button type="button" data-rtab="compare" onclick="setReportTab('compare')">เปรียบเทียบเดือน</button>
+            <button type="button" data-rtab="history" onclick="setReportTab('history')">ประวัติ</button>
+          </div>
+
+          <!-- ========== TAB 1: สรุป & กราฟ ========== -->
+          <div id="statsTabOverview" class="report-tab-panel">
+            <!-- Compact Filter Strip -->
+            <div class="report-compact-filters">
               <div class="log-month-select-wrap">
                 <i class="fas fa-calendar-alt log-month-ic"></i>
                 <select
@@ -781,98 +766,148 @@
               </div>
             </div>
 
-            <div class="report-filter-bottom">
-              <div class="quick-chips" id="logFullFilterChips" style="margin: 0">
-                <button type="button" class="quick-chip active" data-full="all" onclick="onLogFullFilterChange('all')">ทั้งหมด</button>
-                <button type="button" class="quick-chip" data-full="full" onclick="onLogFullFilterChange('full')">เฉพาะเต็มถัง</button>
-                <button type="button" class="quick-chip" data-full="partial" onclick="onLogFullFilterChange('partial')">ไม่เต็มถัง</button>
+            <!-- 4 Primary KPIs -->
+            <div class="report-kpi-grid">
+              <div class="report-kpi-card highlight">
+                <div class="k">ค่าน้ำมันรวม</div>
+                <div class="v mono" id="statCost">--<small> ฿</small></div>
+                <div class="s" id="statCostSub">--</div>
               </div>
-              <div class="segmented report-period-seg">
+              <div class="report-kpi-card">
+                <div class="k">ระยะทางรวม</div>
+                <div class="v mono" id="statDistance">--<small> กม.</small></div>
+                <div class="s" id="statDistSub">--</div>
+              </div>
+              <div class="report-kpi-card">
+                <div class="k">กม./ลิตร เฉลี่ย</div>
+                <div class="v mono" id="statKml">--</div>
+                <div class="s" id="statKmlSub">--</div>
+              </div>
+              <div class="report-kpi-card">
+                <div class="k">บาท/กม. เฉลี่ย</div>
+                <div class="v mono" id="statCostKm">--<small> ฿</small></div>
+                <div class="s">ต้นทุนการวิ่ง</div>
+              </div>
+            </div>
+
+            <!-- Compact Secondary Strip (รวมข้อมูลเสริมไว้ใน 1 การ์ด ไม่รก) -->
+            <div class="card report-sub-strip">
+              <div class="report-sub-item">
+                <span>ปริมาณรวม</span>
+                <b class="mono" id="statLiters">--</b>
+              </div>
+              <div class="report-sub-item">
+                <span>จำนวนครั้ง</span>
+                <b class="mono" id="statFills">--</b>
+              </div>
+              <div class="report-sub-item">
+                <span>เฉลี่ย/ลิตร</span>
+                <b class="mono" id="statAvgPrice">--</b>
+              </div>
+              <div class="report-sub-item">
+                <span>เฉลี่ย/ครั้ง</span>
+                <b class="mono" id="statAvgFill">--</b>
+              </div>
+            </div>
+
+            <!-- Fuel Type Breakdown -->
+            <div class="section-title">สัดส่วนตามชนิดน้ำมัน</div>
+            <div class="card" id="fuelBreakdownCard">
+              <div class="empty-state" style="padding: 14px 0"><div class="em-t">ไม่มีข้อมูล</div></div>
+            </div>
+
+            <!-- ระดับน้ำมันก่อนเติมแต่ละรอบ (ตามตัวกรองเดือนด้านบน แยกจากส่วน สัปดาห์/เดือน/ปี) -->
+            <div
+              class="section-title"
+              id="fuelLevelChartTitle"
+              style="display: none"
+            >
+              ระดับน้ำมันก่อนเติมแต่ละรอบ (%)
+            </div>
+            <div class="card" id="fuelLevelChartCard" style="display: none">
+              <canvas id="fuelLevelChart" height="165"></canvas>
+            </div>
+
+            <!-- Charts with Period Switcher (สัปดาห์ / เดือน / ปี) -->
+            <div class="stats-header-row" style="margin: 18px 0 8px">
+              <div class="section-title" style="margin: 0">กราฟแนวโน้ม</div>
+              <div class="segmented report-period-seg" style="width: auto; min-width: 170px">
                 <button type="button" data-period="week" onclick="setStatsPeriod('week')">สัปดาห์</button>
                 <button type="button" data-period="month" class="active" onclick="setStatsPeriod('month')">เดือน</button>
                 <button type="button" data-period="year" onclick="setStatsPeriod('year')">ปี</button>
               </div>
             </div>
-          </div>
 
-          <!-- 8-Metric Complete Report KPIs -->
-          <div class="report-kpi-grid">
-            <div class="report-kpi-card highlight">
-              <div class="k">ค่าน้ำมันรวม</div>
-              <div class="v mono" id="statCost">--<small> ฿</small></div>
-              <div class="s" id="statCostSub">--</div>
-            </div>
-            <div class="report-kpi-card">
-              <div class="k">ระยะทางรวม</div>
-              <div class="v mono" id="statDistance">--<small> กม.</small></div>
-              <div class="s" id="statDistSub">--</div>
-            </div>
-            <div class="report-kpi-card">
-              <div class="k">กม./ลิตร เฉลี่ย</div>
-              <div class="v mono" id="statKml">--</div>
-              <div class="s" id="statKmlSub">--</div>
-            </div>
-            <div class="report-kpi-card">
-              <div class="k">บาท/กม. เฉลี่ย</div>
-              <div class="v mono" id="statCostKm">--<small> ฿</small></div>
-              <div class="s">ต้นทุนการวิ่ง</div>
-            </div>
-            <div class="report-kpi-card">
-              <div class="k">ปริมาณน้ำมันรวม</div>
-              <div class="v mono" id="statLiters">--<small> ล.</small></div>
-              <div class="s" id="statLitersSub">--</div>
-            </div>
-            <div class="report-kpi-card">
-              <div class="k">จำนวนครั้งที่เติม</div>
-              <div class="v mono" id="statFills">--<small> ครั้ง</small></div>
-              <div class="s" id="statFillsSub">--</div>
-            </div>
-            <div class="report-kpi-card">
-              <div class="k">ราคาเฉลี่ย/ลิตร</div>
-              <div class="v mono" id="statAvgPrice">--<small> ฿</small></div>
-              <div class="s" id="statPriceRange">--</div>
-            </div>
-            <div class="report-kpi-card">
-              <div class="k">เฉลี่ย/ครั้ง</div>
-              <div class="v mono" id="statAvgFill">--<small> ฿</small></div>
-              <div class="s" id="statMaxFillSub">--</div>
+            <div class="stats-charts-grid">
+              <div class="stats-chart-block">
+                <div class="card">
+                  <div style="font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px">ค่าใช้จ่าย (฿)</div>
+                  <canvas id="costChart" height="170"></canvas>
+                </div>
+              </div>
+              <div class="stats-chart-block">
+                <div class="card">
+                  <div style="font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px">อัตราสิ้นเปลือง (กม./ลิตร)</div>
+                  <canvas id="kmlChart" height="170"></canvas>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Fuel Type Breakdown -->
-          <div class="section-title">สัดส่วนตามชนิดน้ำมัน</div>
-          <div class="card" id="fuelBreakdownCard">
-            <div class="empty-state" style="padding: 14px 0"><div class="em-t">ไม่มีข้อมูล</div></div>
-          </div>
-
-          <div class="stats-charts-grid">
-            <div class="stats-chart-block">
-              <div class="section-title">ค่าใช้จ่ายตามช่วงเวลา</div>
-              <div class="card"><canvas id="costChart" height="175"></canvas></div>
+          <!-- ========== TAB 2: เปรียบเทียบเดือน ========== -->
+          <div id="statsTabCompare" class="report-tab-panel" style="display: none">
+            <div class="card compare-card" id="monthCompareCard">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+                <span style="font-size: 12.5px; font-weight: 700; color: var(--text-muted)">เลือกเดือนที่ต้องการเทียบ (2 เดือนขึ้นไป)</span>
+                <button type="button" class="jump-history-btn" id="compareQuickBtn" onclick="selectLatestCompareMonths()">
+                  <span>2 เดือนล่าสุด</span>
+                </button>
+              </div>
+              <div class="quick-chips" id="compareMonthChips"></div>
+              <div id="compareEmptyHint" class="hint" style="display: none; text-align: center; margin: 10px 0">
+                แตะเลือกเดือนด้านบนอย่างน้อย 2 เดือนเพื่อเปรียบเทียบ
+              </div>
+              <div id="compareBody">
+                <div class="segmented compare-metric-tabs" id="compareMetricTabs">
+                  <button type="button" class="active" data-metric="cost" onclick="setCompareMetric('cost')">ค่าน้ำมัน</button>
+                  <button type="button" data-metric="kml" onclick="setCompareMetric('kml')">กม./ลิตร</button>
+                  <button type="button" data-metric="dist" onclick="setCompareMetric('dist')">ระยะทาง</button>
+                  <button type="button" data-metric="liters" onclick="setCompareMetric('liters')">ลิตร</button>
+                </div>
+                <canvas id="compareChart" height="175"></canvas>
+              </div>
             </div>
 
-            <div class="stats-chart-block">
-              <div class="section-title">อัตราสิ้นเปลือง (กม./ลิตร)</div>
-              <div class="card"><canvas id="kmlChart" height="175"></canvas></div>
+            <!-- Vertical Detailed Comparison Cards (No horizontal scrolling!) -->
+            <div class="compare-cards-list" id="compareTableWrap"></div>
+          </div>
+
+          <!-- ========== TAB 3: ประวัติการเติม ========== -->
+          <div id="statsTabHistory" class="report-tab-panel" style="display: none">
+            <div class="card report-filter-card">
+              <div class="log-search-wrap" style="margin-bottom: 8px">
+                <i class="fas fa-search log-search-ic"></i>
+                <input
+                  type="text"
+                  id="logSearchInput"
+                  class="log-search-input"
+                  placeholder="ค้นหา ชนิดน้ำมัน, โน้ต, ยอดเงิน..."
+                  oninput="onLogSearchInput(this.value)"
+                />
+              </div>
+              <div class="quick-chips" id="logFullFilterChips" style="margin: 0">
+                <button type="button" class="quick-chip active" data-full="all" onclick="onLogFullFilterChange('all')">ทั้งหมด</button>
+                <button type="button" class="quick-chip" data-full="full" onclick="onLogFullFilterChange('full')">เฉพาะเต็มถัง</button>
+                <button type="button" class="quick-chip" data-full="partial" onclick="onLogFullFilterChange('partial')">ไม่เต็มถัง</button>
+              </div>
             </div>
-          </div>
 
-          <div
-            class="section-title"
-            id="fuelLevelChartTitle"
-            style="display: none"
-          >
-            ระดับน้ำมันก่อนเติมแต่ละรอบ (ย้อนหลัง)
+            <div class="section-title" id="allLogsSection" style="margin-top: 4px">
+              ประวัติการเติม
+              <span class="count-badge" id="logFilterCount"></span>
+            </div>
+            <div class="card" id="allLogsCard"></div>
           </div>
-          <div class="card" id="fuelLevelChartCard" style="display: none">
-            <canvas id="fuelLevelChart" height="170"></canvas>
-          </div>
-
-          <div class="section-title" id="allLogsSection">
-            ประวัติการเติม
-            <span class="count-badge" id="logFilterCount"></span>
-          </div>
-          <div class="card" id="allLogsCard"></div>
         </section>
 
         <!-- ============ SETTINGS VIEW (V3.0 Grouped Layout) ============ -->
@@ -922,6 +957,7 @@
                   <div class="field">
                     <label>ขนาดตัวอักษรและการ์ด</label>
                     <div class="segmented" id="uiScaleSeg">
+                      <button type="button" data-scale="xs" onclick="setUiScale('xs')">เล็กมาก</button>
                       <button type="button" data-scale="compact" onclick="setUiScale('compact')">เล็ก</button>
                       <button type="button" data-scale="normal" class="active" onclick="setUiScale('normal')">พอดี</button>
                       <button type="button" data-scale="large" onclick="setUiScale('large')">ใหญ่</button>
@@ -1181,7 +1217,7 @@
       </div>
     </div>
 
-    <!-- ============ TRIP POINT MODAL ============ -->
+    <!-- ============ TRIP POINT MODAL (3-Tab Zero-Scroll V3) ============ -->
     <div class="overlay" id="pointModalOverlay">
       <div class="sheet">
         <div class="sheet-handle"></div>
@@ -1189,87 +1225,139 @@
           <span id="pointModalTitle">เพิ่มจุด</span
           ><button class="icon-btn" onclick="closeOverlay('pointModalOverlay')">✕</button>
         </div>
-        <div class="field">
-          <label>ชื่อจุด</label>
-          <input class="input" type="text" id="ptName" oninput="ptNameAuto=false" placeholder="เช่น ปั๊ม PTT นครสวรรค์" />
+
+        <div class="segmented pt-modal-tabs" id="ptModalTabs">
+          <button type="button" class="active" data-ptab="main" onclick="setPointModalTab('main')">📍 ข้อมูลหลัก</button>
+          <button type="button" data-ptab="fuel" onclick="setPointModalTab('fuel')">⛽ เติมน้ำมัน</button>
+          <button type="button" data-ptab="more" onclick="setPointModalTab('more')">📅 วันเวลาเข้าออก</button>
         </div>
-        <div class="field link-field" id="ptLinkWrap">
-          <label>วางลิงก์ Google Maps (ดึงพิกัดและชื่อสถานที่ให้อัตโนมัติ)</label>
-          <div class="link-input">
-            <input class="input" type="text" id="ptLink" placeholder="https://maps.app.goo.gl/..." onchange="resolvePointLink()" onpaste="setTimeout(resolvePointLink, 50)" />
-            <span class="mini-spin"></span>
-          </div>
-          <div class="hint" id="ptLinkHint"></div>
-        </div>
-        <div class="field">
-          <label>ตำแหน่ง (ละติจูด, ลองจิจูด)</label>
-          <div class="trip-row">
-            <input class="input" type="text" inputmode="decimal" id="ptLat" placeholder="ละติจูด" />
-            <input class="input" type="text" inputmode="decimal" id="ptLng" placeholder="ลองจิจูด" />
-          </div>
-          <div class="trip-row" style="margin-top: 8px">
-            <button class="btn btn-outline btn-sm" id="ptGpsBtn" onclick="usePointGps()">📍 ตำแหน่งปัจจุบัน</button>
-            <button class="btn btn-outline btn-sm" onclick="openPickMap()">🗺️ เลือกบนแผนที่</button>
-          </div>
-        </div>
-        <div class="field">
-          <div class="dt-head">
-            <label id="ptArriveLabel">เวลาถึง</label>
-            <span class="dt-actions" id="ptArriveBoxAct"></span>
-          </div>
-          <div class="dt-field" id="ptArriveBox"></div>
-        </div>
-        <div class="field">
-          <div class="dt-head">
-            <label>เวลาออก (ถ้ามี)</label>
-            <span class="dt-actions" id="ptDepartBoxAct"></span>
-          </div>
-          <div class="dt-field" id="ptDepartBox"></div>
-        </div>
-        <div class="field">
-          <label>เลขไมล์ (กม.)</label>
-          <input class="input" type="number" inputmode="decimal" id="ptOdo" placeholder="ถ้ากรอก จะใช้คำนวณระยะทางจากจุดก่อนหน้า" />
-        </div>
-        <div class="toggle-row" style="margin-bottom: 10px">
-          <div>
-            <div class="tl">เติมน้ำมันที่จุดนี้</div>
-            <div class="ts">บันทึกลงประวัติเติมน้ำมันหลักด้วย (ต้องกรอกเลขไมล์)</div>
-          </div>
-          <label class="switch"
-            ><input type="checkbox" id="ptFuelOn" onchange="togglePointFuel()" /><span class="slider"></span
-          ></label>
-        </div>
-        <div id="ptFuelBox" style="display: none">
-          <div class="field">
-            <label>ชนิดน้ำมัน</label>
-            <select class="input" id="ptFuelType" onchange="onPtFuelType()"></select>
-          </div>
-          <div class="field">
-            <label>ราคาต่อลิตร (บาท)</label>
-            <input class="input" type="number" inputmode="decimal" id="ptPrice" oninput="ptCalc('price')" />
-          </div>
-          <div class="trip-row">
-            <div class="field">
-              <label>จำนวนเงิน (บาท)</label>
-              <input class="input" type="number" inputmode="decimal" id="ptCost" oninput="ptCalc('cost')" />
-            </div>
-            <div class="field">
-              <label>จำนวนลิตร</label>
-              <input class="input" type="number" inputmode="decimal" id="ptLiters" oninput="ptCalc('liters')" />
+
+        <input type="hidden" id="ptLat" />
+        <input type="hidden" id="ptLng" />
+
+        <div class="pt-tabs-body" id="ptTabsBody">
+          <!-- TAB 1: ข้อมูลหลัก -->
+          <div id="ptTabMain">
+            <div class="expense-group-card">
+              <div class="expense-group-row">
+                <div class="field">
+                  <label>ชื่อจุดแวะ / สถานที่</label>
+                  <input class="input" type="text" id="ptName" oninput="ptNameAuto=false" placeholder="เช่น ปั๊ม PTT นครสวรรค์" />
+                </div>
+              </div>
+
+              <div class="expense-group-row">
+                <div class="field">
+                  <label>ตำแหน่งพิกัด</label>
+                  <div class="trip-row">
+                    <button type="button" class="btn btn-outline btn-sm coord-src-btn" id="ptGpsBtn" onclick="usePointGps()">📍 GPS</button>
+                    <button type="button" class="btn btn-outline btn-sm coord-src-btn" id="ptMapBtn" onclick="openPickMap()">🗺️ แผนที่</button>
+                    <button type="button" class="btn btn-outline btn-sm coord-src-btn" id="ptLinkBtn" onclick="togglePointLinkBox()">🔗 วางลิงก์</button>
+                  </div>
+                  <div class="hint" id="ptCoordStatus" style="display: none; margin-top: 6px"></div>
+                  <div class="link-field" id="ptLinkWrap" style="display: none; margin-top: 8px">
+                    <div class="link-input">
+                      <input class="input" type="text" id="ptLink" placeholder="วางลิงก์ Google Maps..." onchange="resolvePointLink()" onpaste="setTimeout(resolvePointLink, 50)" />
+                      <span class="mini-spin"></span>
+                    </div>
+                    <div class="hint" id="ptLinkHint"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="expense-group-row">
+                <div class="row2">
+                  <div class="field">
+                    <label>เลขไมล์ (กม.)</label>
+                    <input class="input mono-input" type="number" inputmode="numeric" id="ptOdo" placeholder="ถ้ามี" />
+                  </div>
+                  <div class="field">
+                    <label>หมายเหตุ</label>
+                    <input class="input" type="text" id="ptNote" placeholder="ไม่บังคับ" />
+                  </div>
+                </div>
+                <div class="quick-chips" id="ptQuickNameChips" style="margin-top: 8px">
+                  <button type="button" class="quick-chip" onclick="setQuickPointNote('แวะเติมน้ำมัน')">⛽ เติมน้ำมัน</button>
+                  <button type="button" class="quick-chip" onclick="setQuickPointNote('จุดพักรถ')">☕ พักรถ</button>
+                  <button type="button" class="quick-chip" onclick="setQuickPointNote('แวะทานอาหาร')">🍜 อาหาร</button>
+                  <button type="button" class="quick-chip" onclick="setQuickPointNote('เข้าที่พัก')">🏨 ที่พัก</button>
+                  <button type="button" class="quick-chip" onclick="setQuickPointNote('ถึงจุดหมาย')">🏁 จุดหมาย</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="hint" id="ptPpl" style="margin: -2px 0 10px">กรอกอย่างใดอย่างหนึ่ง (บาท หรือ ลิตร) อีกค่าคำนวณจากราคาต่อลิตรให้</div>
-          <div class="toggle-row" style="margin-bottom: 10px">
-            <div><div class="tl">เติมเต็มถัง</div></div>
-            <label class="switch"
-              ><input type="checkbox" id="ptFull" /><span class="slider"></span
-            ></label>
+
+          <!-- TAB 2: เติมน้ำมัน -->
+          <div id="ptTabFuel" style="display: none">
+            <div class="expense-group-card">
+              <div class="expense-group-row">
+                <div class="toggle-row">
+                  <div>
+                    <div class="tl">⛽ เติมน้ำมันที่จุดนี้</div>
+                    <div class="ts">บันทึกลงประวัติหลักด้วย (ต้องกรอกเลขไมล์)</div>
+                  </div>
+                  <label class="switch"
+                    ><input type="checkbox" id="ptFuelOn" onchange="togglePointFuel()" /><span class="slider"></span
+                  ></label>
+                </div>
+                <div id="ptFuelBox" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border)">
+                  <div class="row2">
+                    <div class="field">
+                      <label>ชนิดน้ำมัน</label>
+                      <select class="input" id="ptFuelType" onchange="onPtFuelType()"></select>
+                    </div>
+                    <div class="field">
+                      <label>ราคา/ลิตร (฿)</label>
+                      <input class="input mono-input" type="number" inputmode="decimal" id="ptPrice" oninput="ptCalc('price')" />
+                    </div>
+                  </div>
+                  <div class="trip-row">
+                    <div class="field">
+                      <label>จำนวนเงิน (฿)</label>
+                      <input class="input mono-input" type="number" inputmode="decimal" id="ptCost" oninput="ptCalc('cost')" />
+                    </div>
+                    <div class="field">
+                      <label>จำนวนลิตร</label>
+                      <input class="input mono-input" type="number" inputmode="decimal" id="ptLiters" oninput="ptCalc('liters')" />
+                    </div>
+                  </div>
+                  <div class="toggle-row" style="margin-top: 4px">
+                    <div><div class="tl">เติมเต็มถัง</div></div>
+                    <label class="switch"
+                      ><input type="checkbox" id="ptFull" /><span class="slider"></span
+                    ></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: วันเวลาเข้าออก -->
+          <div id="ptTabMore" style="display: none">
+            <div class="expense-group-card">
+              <div class="expense-group-row">
+                <div class="field">
+                  <div class="dt-head">
+                    <label id="ptArriveLabel">เวลาถึง</label>
+                    <span class="dt-actions" id="ptArriveBoxAct"></span>
+                  </div>
+                  <div class="dt-field" id="ptArriveBox"></div>
+                </div>
+              </div>
+
+              <div class="expense-group-row">
+                <div class="field">
+                  <div class="dt-head">
+                    <label>เวลาออก (ถ้ามี)</label>
+                    <span class="dt-actions" id="ptDepartBoxAct"></span>
+                  </div>
+                  <div class="dt-field" id="ptDepartBox"></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="field">
-          <label>หมายเหตุ</label>
-          <input class="input" type="text" id="ptNote" />
-        </div>
+
         <button class="btn btn-primary btn-morph" id="savePointBtn" onclick="savePoint()"><span class="btn-spinner"></span><span class="btn-check"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></svg></span><span class="btn-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><span class="btn-label-text">บันทึกจุด</span></button>
       </div>
     </div>
@@ -1288,6 +1376,27 @@
         </div>
         <div class="hint" id="pickMapHint">ยังไม่ได้เลือกตำแหน่ง</div>
         <button class="btn btn-primary" onclick="confirmPickMap()">ใช้ตำแหน่งนี้</button>
+      </div>
+    </div>
+
+    <!-- ============ MONTH / YEAR SPINNER PICKER ============ -->
+    <div class="overlay" id="monthPickerOverlay" onclick="if(event.target===this)closeOverlay('monthPickerOverlay')">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">
+          <span>เลือกเดือนและปี</span>
+          <button type="button" class="dt-chip" onclick="mpLatest()">เดือนล่าสุด</button>
+        </div>
+        <div class="tp-wrap">
+          <div class="tp-band"></div>
+          <div class="tp-col mp-col-month" id="mpMonths"></div>
+          <div class="tp-col mp-col-year" id="mpYears"></div>
+        </div>
+        <div class="tp-labels" style="gap: 88px"><span>เดือน</span><span>ปี (พ.ศ.)</span></div>
+        <div class="trip-row" style="margin-top: 12px">
+          <button type="button" class="btn btn-outline" onclick="closeOverlay('monthPickerOverlay')">ยกเลิก</button>
+          <button type="button" class="btn btn-primary" onclick="mpOk()">ตกลง</button>
+        </div>
       </div>
     </div>
 
@@ -1747,6 +1856,10 @@
         activeCarId: localStorage.getItem("ff_active_car") || null,
         fillMode: "money",
         statsPeriod: "month",
+        reportTab: "overview",
+        compareMonths: [],
+        compareMetric: "cost",
+        compareChart: null,
         costChart: null,
         kmlChart: null,
         fuelLevelChart: null,
@@ -2128,16 +2241,50 @@
       function handleLaunchAction() {
         const params = new URLSearchParams(window.location.search);
         const action = params.get("action");
-        if (!action) return;
-        const map = { fuel: "log", log: "log", trip: "trip", stats: "stats", settings: "settings" };
-        const target = map[action];
-        if (target) {
-          setTimeout(() => openView(target), 80);
+        const sharedTitle = params.get("title") || "";
+        const sharedText = params.get("text") || "";
+        const sharedUrl = params.get("url") || "";
+
+        if (sharedUrl || sharedText || sharedTitle) {
+          const raw = [sharedUrl, sharedText].filter(Boolean).join(" ").trim();
+          const urlMatch = raw.match(/https?:\/\/\S+/i);
+          STATE.pendingSharedMap = {
+            link: urlMatch ? urlMatch[0] : raw,
+            name: sharedTitle.replace(/\s*[-·]\s*Google Maps.*$/i, "").trim(),
+          };
+          params.delete("title");
+          params.delete("text");
+          params.delete("url");
+          setTimeout(() => handleSharedMapTarget(), 120);
+        } else if (action) {
+          const map = { fuel: "log", log: "log", trip: "trip", stats: "stats", settings: "settings" };
+          const target = map[action];
+          if (target) setTimeout(() => openView(target), 80);
         }
-        params.delete("action");
-        const clean = params.toString();
-        const nextUrl = window.location.pathname + (clean ? "?" + clean : "") + window.location.hash;
-        window.history.replaceState({}, "", nextUrl);
+
+        if (action || sharedUrl || sharedText || sharedTitle) {
+          params.delete("action");
+          const clean = params.toString();
+          const nextUrl = window.location.pathname + (clean ? "?" + clean : "") + window.location.hash;
+          window.history.replaceState({}, "", nextUrl);
+        }
+      }
+
+      async function handleSharedMapTarget() {
+        const shared = STATE.pendingSharedMap;
+        if (!shared) return;
+        await openView("trip");
+        try {
+          await renderTripView(true);
+        } catch (e) {}
+        const activeTrip = STATE.trips.find((t) => t.status !== "finished") || STATE.trips[0];
+        if (!activeTrip) {
+          toast("ได้รับพิกัดจาก Google Maps แล้ว กรุณาเริ่มทริปใหม่ก่อน");
+          return;
+        }
+        STATE.openTripId = activeTrip.id;
+        renderTripDetail();
+        openPointModal();
       }
 
       // แหล่งเก็บข้อมูลที่เลือกไว้ตั้งค่าครบพร้อมใช้งานหรือยัง
@@ -2866,6 +3013,100 @@
         });
       })();
 
+      // ปัดลงจากช่วงบนของ .sheet ใน overlay (เช่น เพิ่มจุดทริป, เพิ่มทริป, เลือกรถ) เพื่อปิดเหมือน #view-log
+      (function initOverlaySheetSwipeDismiss() {
+        document.querySelectorAll(".overlay .sheet").forEach((sheet) => {
+          const overlay = sheet.closest(".overlay");
+          if (!overlay || overlay.id === "pickMapOverlay" || overlay.id === "timePickerOverlay" || overlay.id === "monthPickerOverlay") return;
+          let startY = 0, curDy = 0, dragging = false, rafId = 0, sheetH = 0;
+
+          const applyFrame = () => {
+            rafId = 0;
+            sheet.style.transform = curDy > 0 ? `translate3d(0, ${curDy}px, 0)` : "";
+            if (sheetH > 0) {
+              const ratio = Math.max(0, 1 - curDy / sheetH);
+              overlay.style.backgroundColor = `rgba(0, 0, 0, ${(0.44 * ratio).toFixed(3)})`;
+            }
+          };
+
+          const begin = (y, target) => {
+            if (!overlay.classList.contains("open")) return false;
+            if (target && target.closest && target.closest("button, input, select, textarea, a")) return false;
+            const rect = sheet.getBoundingClientRect();
+            if (y - rect.top > 110 || sheet.scrollTop > 4) return false;
+            startY = y;
+            curDy = 0;
+            sheetH = sheet.offsetHeight || 400;
+            dragging = true;
+            sheet.style.animation = "none";
+            sheet.style.transition = "none";
+            sheet.style.willChange = "transform";
+            return true;
+          };
+
+          const move = (y) => {
+            if (!dragging) return false;
+            const dy = y - startY;
+            curDy = dy > 0 ? dy : 0;
+            if (!rafId) rafId = requestAnimationFrame(applyFrame);
+            return dy > 0;
+          };
+
+          const finish = () => {
+            if (!dragging) return;
+            dragging = false;
+            if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+            const threshold = (sheetH || sheet.offsetHeight || 400) * 0.35;
+            if (curDy > threshold) {
+              const targetY = (sheetH || sheet.offsetHeight || 500) + 40;
+              sheet.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+              sheet.style.transform = `translate3d(0, ${targetY}px, 0)`;
+              overlay.style.transition = "opacity 0.22s ease";
+              overlay.style.opacity = "0";
+              setTimeout(() => {
+                overlay.classList.remove("open");
+                overlay.style.transition = "";
+                overlay.style.opacity = "";
+                overlay.style.backgroundColor = "";
+                sheet.style.animation = "";
+                sheet.style.transition = "";
+                sheet.style.transform = "";
+                sheet.style.willChange = "";
+              }, 240);
+            } else {
+              sheet.style.transition = "transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)";
+              sheet.style.transform = "translate3d(0, 0, 0)";
+              overlay.style.backgroundColor = "";
+              setTimeout(() => {
+                sheet.style.transition = "";
+                sheet.style.transform = "";
+                sheet.style.willChange = "";
+              }, 270);
+            }
+          };
+
+          sheet.addEventListener("touchstart", (e) => {
+            if (e.touches.length === 1) begin(e.touches[0].clientY, e.target);
+          }, { passive: true });
+          sheet.addEventListener("touchmove", (e) => {
+            if (!dragging || e.touches.length !== 1) return;
+            if (move(e.touches[0].clientY)) e.preventDefault();
+          }, { passive: false });
+          sheet.addEventListener("touchend", finish, { passive: true });
+          sheet.addEventListener("touchcancel", finish, { passive: true });
+
+          sheet.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "mouse" && e.button === 0) begin(e.clientY, e.target);
+          });
+          window.addEventListener("pointermove", (e) => {
+            if (e.pointerType === "mouse" && dragging) move(e.clientY);
+          });
+          window.addEventListener("pointerup", (e) => {
+            if (e.pointerType === "mouse" && dragging) finish();
+          });
+        });
+      })();
+
       // ---------------- Theme ----------------
       function toggleTheme() {
         STATE.theme = STATE.theme === "dark" ? "light" : "dark";
@@ -2936,6 +3177,7 @@
         setTimeout(() => {
           overlay.classList.remove("open");
           sheet.classList.remove("closing");
+          sheet.style.animation = "";
         }, 220);
       }
 
@@ -3847,40 +4089,31 @@
       let swipeOpen = null, swipeDrag = null, swipeSuppress = 0, swipeDragged = false, lpTimer = null, ACTION_TARGET = null;
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       function swipeWrapHtml(kind, id, title, inner, cls) {
-        if (kind === "log") {
-          return `<div class="swipe-wrap swipe-gm ${cls || ""}" data-kind="log" data-id="${escapeHtml(String(id))}" data-title="${escapeHtml(title || "")}">
-            <div class="gm-bg gm-edit">
-              <div class="gm-ic">
-                <svg class="gm-pen-svg" viewBox="0 0 24 24" fill="none">
-                  <path class="gm-pen-line" d="M4 20H14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="12"/>
-                  <g class="gm-pen-body">
-                    <path d="M14.5 4.5L19.5 9.5L9.5 19.5H4.5V14.5L14.5 4.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                    <path d="M12.5 6.5L17.5 11.5" stroke="currentColor" stroke-width="1.8"/>
-                  </g>
-                </svg>
-              </div>
-              <span class="gm-lbl">แก้ไข</span>
+        return `<div class="swipe-wrap swipe-gm ${cls || ""}" data-kind="${escapeHtml(String(kind))}" data-id="${escapeHtml(String(id))}" data-title="${escapeHtml(title || "")}">
+          <div class="gm-bg gm-edit">
+            <div class="gm-ic">
+              <svg class="gm-pen-svg" viewBox="0 0 24 24" fill="none">
+                <path class="gm-pen-line" d="M4 20H14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="12"/>
+                <g class="gm-pen-body">
+                  <path d="M14.5 4.5L19.5 9.5L9.5 19.5H4.5V14.5L14.5 4.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M12.5 6.5L17.5 11.5" stroke="currentColor" stroke-width="1.8"/>
+                </g>
+              </svg>
             </div>
-            <div class="gm-bg gm-del">
-              <span class="gm-lbl">ลบ</span>
-              <div class="gm-ic">
-                <svg class="gm-trash-svg" viewBox="0 0 24 24" fill="none">
-                  <g class="gm-trash-lid">
-                    <path d="M4 7H20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                    <path d="M9.5 7V4.8C9.5 4.36 9.86 4 10.3 4H13.7C14.14 4 14.5 4.36 14.5 4.8V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  </g>
-                  <path d="M6.5 7.5L7.4 18.4C7.48 19.3 8.23 20 9.14 20H14.86C15.77 20 16.52 19.3 16.6 18.4L17.5 7.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                  <path d="M10 11V16.5M14 11V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-              </div>
+            <span class="gm-lbl">แก้ไข</span>
+          </div>
+          <div class="gm-bg gm-del">
+            <span class="gm-lbl">ลบ</span>
+            <div class="gm-ic">
+              <svg class="gm-trash-svg" viewBox="0 0 24 24" fill="none">
+                <g class="gm-trash-lid">
+                  <path d="M4 7H20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M9.5 7V4.8C9.5 4.36 9.86 4 10.3 4H13.7C14.14 4 14.5 4.36 14.5 4.8V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </g>
+                <path d="M6.5 7.5L7.4 18.4C7.48 19.3 8.23 20 9.14 20H14.86C15.77 20 16.52 19.3 16.6 18.4L17.5 7.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M10 11V16.5M14 11V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
             </div>
-            <div class="swipe-body">${inner}</div>
-          </div>`;
-        }
-        return `<div class="swipe-wrap ${cls || ""}" data-kind="${kind}" data-id="${escapeHtml(String(id))}" data-title="${escapeHtml(title || "")}">
-          <div class="swipe-actions">
-              <button type="button" class="swipe-btn edit" data-act="edit"><i class="fas fa-pen"></i><span>แก้ไข</span></button>
-              <button type="button" class="swipe-btn del" data-act="del"><i class="fas fa-trash"></i><span>ลบ</span></button>
           </div>
           <div class="swipe-body">${inner}</div>
         </div>`;
@@ -4292,22 +4525,90 @@
         if (STATE.openTripId && tripById(STATE.openTripId)) renderTripDetail();
         else { STATE.openTripId = null; renderTripList(); }
       }
+      function listQuickCheckIn(tripId) {
+        STATE.openTripId = tripId;
+        quickCheckInPoint();
+      }
+      function listOpenPointModal(tripId) {
+        STATE.openTripId = tripId;
+        openPointModal();
+      }
+
+      async function listDepartPoint(tripId, ptId) {
+        setBusy("trip", tripId, true);
+        try {
+          await apiPost("updateTripPoint", { id: ptId, departAt: toMin(Date.now()) });
+          await loadTrips();
+          renderTripList();
+          toast("บันทึกเวลาออกจากจุดแล้ว");
+        } catch (e) {
+          setBusy("trip", tripId, false);
+          toast("บันทึกไม่สำเร็จ: " + friendlyErrorMessage(e));
+        }
+      }
+
       function renderTripList() {
         $id("tripDetailPanel").style.display = "none";
         const list = $id("tripListPanel");
         list.style.display = "block";
-        const cards = STATE.trips.map((t) => {
+        const activeTrips = STATE.trips.filter((t) => t.status !== "finished");
+        const doneTrips = STATE.trips.filter((t) => t.status === "finished");
+
+        const makeCard = (t) => {
           const st = tripStats(t), act = t.status !== "finished";
-          return swipeWrapHtml("trip", t.id, t.name, `<div class="card trip-card" onclick="openTrip('${t.id}')">
-            <div class="trip-card-top"><div class="trip-card-name">${escapeHtml(t.name)}</div>
-              <span class="trip-badge ${act ? "active" : ""}">${act ? "กำลังเดินทาง" : "เสร็จสิ้น"}</span></div>
-            <div class="hint" style="margin:4px 0 0">${fmtDT(t.startedAt)} · ${st.pts.length} จุด · ${fmt(st.km)} กม.${st.cost ? ` · ⛽ ${fmt(st.cost)} บาท` : ""}</div>
+          const lastPt = st.pts.length ? st.pts[st.pts.length - 1] : null;
+          const needDepart = act && lastPt && tripMs(lastPt.departAt) == null;
+          return swipeWrapHtml("trip", t.id, t.name, `<div class="card trip-v3-card ${act ? "is-active-trip" : ""}" onclick="openTrip('${t.id}')">
+            <div class="trip-card-top">
+              <div class="trip-card-lead">
+                <div class="trip-card-ic ${act ? "active" : ""}">${act ? "🧭" : "🏁"}</div>
+                <div style="min-width:0">
+                  <div class="trip-card-name">${escapeHtml(t.name)}</div>
+                  <div class="trip-card-date">${fmtDT(t.startedAt)}</div>
+                </div>
+              </div>
+              <span class="trip-badge ${act ? "active" : ""}">${act ? '<span class="trip-live-dot"></span>กำลังเดินทาง' : "เสร็จสิ้น"}</span>
+            </div>
+            <div class="trip-card-metrics">
+              <div class="tcm-item"><span>ระยะทาง</span><b class="mono">${fmt(st.km)} กม.</b></div>
+              <div class="tcm-item"><span>จุดแวะ</span><b class="mono">${st.pts.length} จุด</b></div>
+              <div class="tcm-item"><span>ค่าน้ำมัน</span><b class="mono">${st.cost ? fmt(st.cost) + " ฿" : "--"}</b></div>
+            </div>
+            ${act ? `
+              <div class="trip-list-quick-wrap" onclick="event.stopPropagation()">
+                ${needDepart ? `
+                  <button type="button" class="btn btn-outline btn-sm" style="width:100%; margin-bottom:6px" onclick="listDepartPoint('${t.id}', '${lastPt.id}')">
+                    🚗 ออกจาก "${escapeHtml(lastPt.name)}" (ตอนนี้)
+                  </button>
+                ` : ""}
+                <div class="trip-list-quick" style="margin-top:0; padding-top:0; border-top:none">
+                  <button type="button" class="quick-action-btn primary" onclick="listQuickCheckIn('${t.id}')">
+                    <i class="fas fa-bolt"></i><span>เช็คอินด่วน</span>
+                  </button>
+                  <button type="button" class="quick-action-btn" onclick="listOpenPointModal('${t.id}')">
+                    <i class="fas fa-map-marker-alt"></i><span>เพิ่มจุดแวะ</span>
+                  </button>
+                </div>
+              </div>
+            ` : ""}
           </div>`, "trip-card-wrap");
-        }).join("");
-        list.innerHTML = `<div class="section-title" style="margin-top:6px">Trip</div>
-          ${STATE.trips.length ? '<div class="hint swipe-hint">ปัดการ์ดไปทางซ้าย หรือกดค้าง เพื่อแก้ไข/ลบ</div>' : ""}
-          ${cards || '<div class="empty-state"><div class="em-ic">🧭</div><div class="em-t">ยังไม่มี Trip</div><div class="em-s">เริ่ม Trip แรกของรถคันนี้ได้เลย</div></div>'}
-          <div class="add-car-card" onclick="openTripModal()"><div style="font-size:22px">＋</div><div>เริ่ม Trip ใหม่</div></div>`;
+        };
+
+        const activeHtml = activeTrips.length
+          ? `<div class="section-title" style="margin-top:4px">กำลังเดินทาง (${activeTrips.length})</div><div class="trip-cards-grid">${activeTrips.map(makeCard).join("")}</div>`
+          : "";
+        const doneHtml = doneTrips.length
+          ? `<div class="section-title">ทริปที่ผ่านมา (${doneTrips.length})</div><div class="trip-cards-grid">${doneTrips.map(makeCard).join("")}</div>`
+          : "";
+
+        list.innerHTML = `
+          <div class="stats-header-row" style="margin: 4px 0 10px">
+            <div class="section-title" style="margin: 0">ทริปของฉัน</div>
+            <button type="button" class="trip-new-btn" onclick="openTripModal()">
+              <i class="fas fa-plus"></i><span>เริ่มทริปใหม่</span>
+            </button>
+          </div>
+          ${STATE.trips.length ? (activeHtml + doneHtml) : '<div class="card"><div class="empty-state"><div class="em-ic">🧭</div><div class="em-t">ยังไม่มี Trip</div><div class="em-s">กดปุ่ม "+ เริ่มทริปใหม่" ด้านบนเพื่อบันทึกการเดินทาง</div></div></div>'}`;
       }
 
       function openTripModal(id) {
@@ -4394,16 +4695,12 @@
         const el = $id("tripDetailPanel");
         el.style.display = "block";
         el.classList.remove("panel-busy");
-        const box = (k, v) => `<div class="stat-box"><div class="k">${k}</div><div class="v">${v}</div></div>`;
-        const stats = [
-          box("ระยะทางรวม", `${fmt(st.km)} กม.`),
-          box("เวลารวม", fmtDur(st.totalMs)),
+        const box = (k, v) => `<div class="cmp-cell"><span>${k}</span><b class="mono">${v}</b></div>`;
+        const extraStats = [
           box("เวลาขับ", fmtDur(st.moveMs || null)),
           box("เวลาจอดแวะ", fmtDur(st.stayMs)),
-          box("ค่าน้ำมันรวม", st.cost ? `${fmt(st.cost)} บาท` : "--"),
-          box("น้ำมันรวม", st.liters ? `${fmt(st.liters)} ลิตร` : "--"),
-          box("อัตราสิ้นเปลือง (ประมาณ)", st.kml ? `${fmt(st.kml)} กม./ล.` : "--"),
-          box("ค่าน้ำมัน/กม.", st.perKm ? `${fmt(st.perKm)} บาท` : "--"),
+          box("น้ำมันรวม", st.liters ? `${fmt(st.liters)} ล.` : "--"),
+          box("ค่าน้ำมัน/กม.", st.perKm ? `${fmt(st.perKm)} ฿` : "--"),
           box("ความเร็วเฉลี่ย", st.avgSpeed ? `${fmt(st.avgSpeed)} กม./ชม.` : "--"),
           box("แวะเติมน้ำมัน", `${st.fuelStops} ครั้ง`),
         ].join("");
@@ -4413,45 +4710,107 @@
           const isStart = i === 0, isLast = i === st.pts.length - 1;
           const fuel = numOrNull(p.fuelLiters) > 0 || numOrNull(p.fuelCost) > 0;
           const ppl = numOrNull(p.fuelCost) && numOrNull(p.fuelLiters) ? numOrNull(p.fuelCost) / numOrNull(p.fuelLiters) : null;
-          const card = `<div class="trip-point ${isStart ? "is-start" : ""}">
-            <div class="trip-pin ${isStart ? "start" : ""}">${isStart ? '<i class="fas fa-flag"></i>' : i}</div>
-            <div class="trip-point-body">
-              <div class="trip-point-name">${escapeHtml(p.name)}</div>
-              <span class="trip-tag ${isStart ? "start" : ""}">${isStart ? "🚩 จุดเริ่มต้น" : `จุดแวะที่ ${i}`}</span>
-              <div class="hint" style="margin:5px 0 2px">${isStart ? "เริ่ม" : "ถึง"} ${fmtDT(p.arriveAt)}${d != null ? ` · ออก ${fmtDT(p.departAt)} · ${isStart ? "ใช้เวลา" : "จอด"} ${fmtDur(d - a)}` : ""}</div>
-              ${numOrNull(p.odometer) != null ? `<div class="hint" style="margin:2px 0">เลขไมล์ ${fmt(p.odometer)} กม.</div>` : ""}
-              ${fuel ? `<div class="trip-fuel">⛽ เติม ${fmt(p.fuelCost)} บาท · ${fmt(p.fuelLiters)} ลิตร${ppl ? ` · ${fmt(ppl)} บาท/ล.` : ""}</div>` : ""}
-              ${p.note ? `<div class="hint" style="margin:2px 0">📝 ${escapeHtml(p.note)}</div>` : ""}
-              ${!done && isLast && d == null ? `<div data-html2canvas-ignore><button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="departPoint('${p.id}')">🚗 ออกจากจุดนี้ (ตอนนี้)</button></div>` : ""}
+          const hasExtra = d != null || numOrNull(p.odometer) != null || !!p.note || !!ppl;
+          const timeShort = a != null ? new Date(a).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) : "";
+          const card = `<div class="trip-tl-row ${isStart ? "is-start" : ""}">
+            <div class="trip-tl-rail">
+              <div class="trip-pin ${isStart ? "start" : ""} ${fuel ? "has-fuel" : ""}">${isStart ? '<i class="fas fa-flag"></i>' : (fuel ? '<i class="fas fa-gas-pump"></i>' : i)}</div>
+            </div>
+            <div class="trip-point compact ${isStart ? "is-start" : ""}" ${hasExtra ? 'onclick="this.classList.toggle(\'expanded\')"' : ""}>
+              <div class="trip-point-body">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                  <div class="trip-point-name">${escapeHtml(p.name)}</div>
+                  <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+                    ${timeShort ? `<span class="mono" style="font-size:11px;color:var(--text-muted)">${timeShort}</span>` : ""}
+                    ${hasExtra ? '<i class="fas fa-chevron-down trip-pt-chev"></i>' : ""}
+                  </div>
+                </div>
+                ${fuel ? `<div class="trip-fuel" style="margin:2px 0 0;font-size:12px">⛽ ${fmt(p.fuelCost)} ฿ · ${fmt(p.fuelLiters)} ล.</div>` : ""}
+                ${hasExtra ? `
+                  <div class="trip-pt-extra">
+                    <div class="hint" style="margin:4px 0 0">${isStart ? "เริ่ม" : "ถึง"} ${fmtDT(p.arriveAt)}${d != null ? ` · ออก ${fmtDT(p.departAt)} (${fmtDur(d - a)})` : ""}</div>
+                    ${numOrNull(p.odometer) != null ? `<div class="hint" style="margin:2px 0 0">เลขไมล์ ${fmt(p.odometer)} กม.</div>` : ""}
+                    ${ppl ? `<div class="hint" style="margin:2px 0 0">ราคา ${fmt(ppl)} ฿/ล.</div>` : ""}
+                    ${p.note ? `<div class="hint" style="margin:2px 0 0">📝 ${escapeHtml(p.note)}</div>` : ""}
+                  </div>
+                ` : ""}
+                ${!done && isLast && d == null ? `<div data-html2canvas-ignore onclick="event.stopPropagation()"><button class="btn btn-outline btn-sm" style="margin-top:6px;padding:6px 10px;font-size:11.5px" onclick="departPoint('${p.id}')">🚗 ออกจากจุดนี้</button></div>` : ""}
+              </div>
             </div>
           </div>`;
-          return `${leg ? `<div class="trip-leg">↓ ${leg.km != null ? fmt(leg.km) + " กม." : "-- กม."} <span>(${SRC_LABEL[leg.src] || "ไม่มีพิกัด"})</span> · ใช้เวลา ${fmtDur(leg.ms)}</div>` : ""}
-            ${done ? card : swipeWrapHtml("point", p.id, p.name, card, "trip-point-wrap")}`;
+          const legHtml = leg ? `
+            <div class="trip-tl-leg-row">
+              <div class="trip-tl-rail"><span class="trip-tl-dot"></span></div>
+              <div class="trip-leg-line">
+                <span class="mono">${leg.km != null ? fmt(leg.km) + " กม." : "-- กม."}</span>
+                <span>· ${fmtDur(leg.ms)}</span>
+                <small>(${SRC_LABEL[leg.src] || "ไม่มีพิกัด"})</small>
+              </div>
+            </div>` : "";
+          return `${legHtml}${done ? card : swipeWrapHtml("point", p.id, p.name, card, "trip-point-wrap")}`;
         }).join("");
         const addLabel = st.pts.length ? "＋ เพิ่มจุดแวะ" : "＋ เพิ่มจุดเริ่มต้น";
         el.innerHTML = `
           <div class="trip-head" data-html2canvas-ignore>
-            <button class="btn btn-ghost btn-sm" onclick="closeTrip()">‹ รายการ Trip</button>
+            <button class="btn btn-outline btn-sm" onclick="closeTrip()">‹ ทริปทั้งหมด</button>
             <button class="icon-btn trip-kebab" data-name="${escapeHtml(trip.name)}" onclick="openActionSheetFor('trip','${trip.id}',this.dataset.name)" title="แก้ไขชื่อ / ลบ Trip">⋯</button>
           </div>
           <div id="tripReport" class="trip-report">
-            <div class="trip-title">${escapeHtml(trip.name)}</div>
-            <div class="hint" style="margin:2px 0 12px">${car ? escapeHtml(car.name) + " · " : ""}${fmtDT(trip.startedAt)}${done ? " – " + fmtDT(trip.endedAt) : ""} · ${done ? "เสร็จสิ้น" : "กำลังเดินทาง"}</div>
-            ${done ? '<div class="section-title" style="margin-top:0">รายงานสรุป Trip</div>' : ""}
-            <div class="stat-grid">${stats}</div>
-            ${st.hasEstimate ? '<div class="hint">* บางช่วงใช้ระยะเส้นตรงเป็นค่าประมาณ (ยังหาเส้นทางถนนไม่ได้หรือออฟไลน์)</div>' : ""}
-            <div id="tripMap" class="trip-map"></div>
-            ${!done && st.pts.length ? '<div class="hint swipe-hint" data-html2canvas-ignore>ปัดจุดไปทางซ้าย หรือกดค้าง เพื่อแก้ไข/ลบ</div>' : ""}
-            <div class="trip-timeline">${items || '<div class="hint" style="text-align:center;padding:16px 0">ยังไม่มีจุด เริ่มจากการเพิ่ม "จุดเริ่มต้น"</div>'}</div>
+            <div class="card trip-hero-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <div style="min-width:0">
+                  <div class="trip-title">${escapeHtml(trip.name)}</div>
+                  <div class="hint" style="margin:2px 0 0">${car ? escapeHtml(car.name) + " · " : ""}${fmtDT(trip.startedAt)}${done ? " – " + fmtDT(trip.endedAt) : ""}</div>
+                </div>
+                <span class="trip-badge ${done ? "" : "active"}">${done ? "เสร็จสิ้น" : "กำลังเดินทาง"}</span>
+              </div>
+
+              <div class="trip-hero-strip">
+                <div class="ths-item"><span>ระยะทาง</span><b class="mono">${fmt(st.km)}<small> กม.</small></b></div>
+                <div class="ths-item"><span>เวลา</span><b class="mono">${fmtDur(st.totalMs)}</b></div>
+                <div class="ths-item"><span>ค่าน้ำมัน</span><b class="mono">${st.cost ? fmt(st.cost) + "<small> ฿</small>" : "--"}</b></div>
+                <div class="ths-item"><span>กม./ลิตร</span><b class="mono">${st.kml ? fmt(st.kml) : "--"}</b></div>
+              </div>
+
+              <details class="settings-accordion" style="margin-top:8px">
+                <summary>
+                  <span>📊 สถิติเพิ่มเติม</span>
+                  <i class="fas fa-chevron-down" style="font-size:11px"></i>
+                </summary>
+                <div class="compare-month-grid" style="margin-top:8px">${extraStats}</div>
+              </details>
+            </div>
+
+            ${!done ? `
+              <div class="trip-quick-grid" data-html2canvas-ignore>
+                <button type="button" class="quick-action-btn primary" id="quickCheckInBtn" onclick="quickCheckInPoint()">
+                  <i class="fas fa-bolt"></i><span>เช็คอินทันที</span>
+                </button>
+                <button type="button" class="quick-action-btn" onclick="openPointModal(null, { fuelOn: true })">
+                  <i class="fas fa-gas-pump"></i><span>แวะเติมน้ำมัน</span>
+                </button>
+                <button type="button" class="quick-action-btn" onclick="openPointModal()">
+                  <i class="fas fa-plus"></i><span>กำหนดเอง</span>
+                </button>
+              </div>
+              <button class="btn btn-outline btn-sm btn-morph" style="width:100%; margin:8px 0 2px" id="finishTripBtn" onclick="finishTrip('${trip.id}')">${morphInner("🏁 จบ Trip และสรุปผล")}</button>
+            ` : ""}
+
+            ${st.hasEstimate ? '<div class="hint" style="margin:6px 0 0">* บางช่วงใช้ระยะเส้นตรงเป็นค่าประมาณ</div>' : ""}
+            <div class="trip-map-wrap">
+              <div id="tripMap" class="trip-map trip-map-compact"></div>
+            </div>
+            <div class="trip-timeline">${items || '<div class="card"><div class="empty-state" style="padding:16px 0"><div class="em-ic">📍</div><div class="em-t">ยังไม่มีจุดแวะ</div><div class="em-s">กด "⚡ เช็คอินทันที" ด้านบนเพื่อเริ่มบันทึกใน 1 แตะ</div></div></div>'}</div>
           </div>
-          <div class="trip-actions" data-html2canvas-ignore>
-            ${done
-              ? `<button class="btn btn-primary" onclick="shareTripImage()">📤 แชร์เป็นรูป</button>
-                 <button class="btn btn-outline" onclick="saveTripPdf()">📄 บันทึกเป็น PDF</button>
-                 <button class="btn btn-ghost" onclick="reopenTrip('${trip.id}')">เปิด Trip อีกครั้ง</button>`
-              : `<button class="btn btn-outline" onclick="openPointModal()">${addLabel}</button>
-                 <button class="btn btn-primary btn-morph" id="finishTripBtn" onclick="finishTrip('${trip.id}')">${morphInner("🏁 จบ Trip และสรุปผล")}</button>`}
-          </div>`;
+          ${done ? `
+            <div class="trip-actions" data-html2canvas-ignore>
+              <div class="trip-row">
+                <button class="btn btn-primary" onclick="shareTripImage()">📤 แชร์รูป</button>
+                <button class="btn btn-outline" onclick="saveTripPdf()">📄 PDF</button>
+              </div>
+              <button class="btn btn-ghost" onclick="reopenTrip('${trip.id}')">เปิด Trip อีกครั้ง</button>
+            </div>
+          ` : ""}`;
         drawTripMap(st);
       }
 
@@ -4487,8 +4846,102 @@
         });
       }
 
+      function syncPointTabsHeight() {
+        const body = $id("ptTabsBody");
+        const main = $id("ptTabMain");
+        if (!body || !main) return;
+        const prevDisplay = main.style.display;
+        const wasHidden = prevDisplay === "none";
+        if (wasHidden) {
+          main.style.visibility = "hidden";
+          main.style.position = "absolute";
+          main.style.width = body.clientWidth ? body.clientWidth + "px" : "100%";
+          main.style.display = "block";
+        }
+        const h = main.offsetHeight;
+        if (wasHidden) {
+          main.style.display = prevDisplay;
+          main.style.visibility = "";
+          main.style.position = "";
+          main.style.width = "";
+        }
+        if (h > 0) body.style.height = h + "px";
+      }
+
+      function togglePointLinkBox() {
+        const w = $id("ptLinkWrap");
+        if (!w) return;
+        const show = w.style.display === "none";
+        w.style.display = show ? "block" : "none";
+        syncPointTabsHeight();
+        if (show) setTimeout(() => $id("ptLink").focus(), 40);
+      }
+
+      function setPointModalTab(tab) {
+        document.querySelectorAll("#ptModalTabs button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ptab === tab);
+        });
+        $id("ptTabMain").style.display = tab === "main" ? "block" : "none";
+        $id("ptTabFuel").style.display = tab === "fuel" ? "block" : "none";
+        $id("ptTabMore").style.display = tab === "more" ? "block" : "none";
+      }
+
+      function setQuickPointNote(note) {
+        const el = $id("ptNote");
+        if (el) el.value = note;
+      }
+
+      async function quickCheckInPoint() {
+        const trip = tripById(STATE.openTripId);
+        if (!trip) return;
+        if (!navigator.geolocation) return toast("อุปกรณ์นี้ไม่รองรับ GPS");
+        const btn = $id("quickCheckInBtn");
+        const pts = tripPts(trip.id);
+        const isStart = pts.length === 0;
+        const name = isStart ? "จุดเริ่มต้น" : `จุดแวะ ${pts.length}`;
+        const restoreBtn = () => {
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-bolt"></i><span>เช็คอินทันที</span>'; }
+        };
+        if (btn) { btn.disabled = true; btn.innerHTML = '<span class="mini-spin on"></span><span>กำลังหาพิกัด...</span>'; }
+        let lat = "", lng = "";
+        try {
+          const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }));
+          lat = pos.coords.latitude.toFixed(6);
+          lng = pos.coords.longitude.toFixed(6);
+        } catch (e) {
+          restoreBtn();
+          return toast("หาพิกัดปัจจุบันไม่ได้ ตรวจสอบสิทธิ์ตำแหน่งของเบราว์เซอร์ (ต้องเปิดผ่าน https)");
+        }
+        if (btn) btn.innerHTML = '<span class="mini-spin on"></span><span>กำลังเช็คอิน...</span>';
+        try {
+          await apiPost("addTripPoint", {
+            tripId: trip.id,
+            carId: trip.carId,
+            seq: pts.length + 1,
+            name,
+            lat,
+            lng,
+            arriveAt: toMin(Date.now()),
+            departAt: "",
+            odometer: "",
+            fuelType: "",
+            fuelCost: "",
+            fuelLiters: "",
+            isFullTank: false,
+            fuelLogId: "",
+            note: "",
+          });
+          await loadTrips();
+          renderTripDetail();
+          toast(`เช็คอิน "${name}" ที่พิกัดปัจจุบัน (${lat}, ${lng}) แล้ว`);
+        } catch (e) {
+          toast("เช็คอินไม่สำเร็จ: " + friendlyErrorMessage(e));
+          renderTripDetail();
+        }
+      }
+
       // ----- เพิ่ม/แก้ไข/ลบจุด -----
-      function openPointModal(id) {
+      function openPointModal(id, opts) {
         const trip = tripById(STATE.openTripId);
         if (!trip) return;
         STATE.editingPointId = id || null;
@@ -4506,15 +4959,27 @@
           .filter((v, i, a) => v && a.indexOf(v) === i)
           .map((n) => `<option>${escapeHtml(n)}</option>`).join("") || `<option>${escapeHtml((car && car.fuelType) || "น้ำมัน")}</option>`;
         ptNameAuto = false;
-        $id("ptName").value = p ? p.name : "";
+        $id("ptName").value = p ? p.name : (opts && opts.fuelOn ? "แวะเติมน้ำมัน" : "");
         $id("ptLink").value = ""; $id("ptLinkHint").textContent = "";
+        if ($id("ptLinkWrap")) $id("ptLinkWrap").style.display = "none";
+        if (!p && STATE.pendingSharedMap) {
+          const sh = STATE.pendingSharedMap;
+          STATE.pendingSharedMap = null;
+          if (sh.name) $id("ptName").value = sh.name;
+          if (sh.link) {
+            if ($id("ptLinkWrap")) $id("ptLinkWrap").style.display = "block";
+            $id("ptLink").value = sh.link;
+            setTimeout(resolvePointLink, 80);
+          }
+        }
         $id("ptLat").value = p ? p.lat : "";
         $id("ptLng").value = p ? p.lng : "";
+        setPointCoordSource(p && hasLL(p) ? "existing" : "");
         if (!$id("ptArriveBox").firstChild) { buildDt("ptArriveBox", false); buildDt("ptDepartBox", true); }
         setDt("ptArriveBox", p ? tripMs(p.arriveAt) : Date.now());
         setDt("ptDepartBox", p ? tripMs(p.departAt) : null);
         $id("ptOdo").value = p ? p.odometer : "";
-        const fuelOn = !!(p && (numOrNull(p.fuelLiters) > 0 || p.fuelLogId));
+        const fuelOn = !!(opts && opts.fuelOn) || !!(p && (numOrNull(p.fuelLiters) > 0 || p.fuelLogId));
         $id("ptFuelOn").checked = fuelOn;
         if (p && p.fuelType) sel.value = p.fuelType; else if (car && car.fuelType) sel.value = car.fuelType;
         // ราคา/ลิตร: แก้ไขรายการเดิม → ใช้ราคาที่เติมจริง, เพิ่มใหม่ → ใช้ราคาวันนี้ของชนิดน้ำมันนั้น
@@ -4527,7 +4992,10 @@
         $id("ptFull").checked = p ? isTrue(p.isFullTank) : false;
         $id("ptNote").value = p ? p.note : "";
         togglePointFuel();
+        setPointModalTab(opts && opts.fuelOn ? "fuel" : "main");
+        if ($id("ptTabsBody")) $id("ptTabsBody").style.height = "";
         $id("pointModalOverlay").classList.add("open");
+        requestAnimationFrame(() => syncPointTabsHeight());
       }
 
       function togglePointFuel() { $id("ptFuelBox").style.display = $id("ptFuelOn").checked ? "block" : "none"; }
@@ -4575,26 +5043,71 @@
         if (i.name && (!$id("ptName").value.trim() || ptNameAuto)) { $id("ptName").value = i.name; ptNameAuto = true; }
         $id("ptLinkHint").textContent = `✅ ได้พิกัดแล้ว${i.name ? " · " + i.name : ""}`;
       }
+      function setPointCoordSource(src, extra) {
+        const gpsBtn = $id("ptGpsBtn"), mapBtn = $id("ptMapBtn"), linkBtn = $id("ptLinkBtn");
+        const st = $id("ptCoordStatus");
+        if (gpsBtn) { gpsBtn.classList.toggle("is-active", src === "gps"); gpsBtn.textContent = src === "gps" ? "✅ GPS" : "📍 GPS"; }
+        if (mapBtn) { mapBtn.classList.toggle("is-active", src === "map"); mapBtn.textContent = src === "map" ? "✅ แผนที่" : "🗺️ แผนที่"; }
+        if (linkBtn) { linkBtn.classList.toggle("is-active", src === "link"); linkBtn.textContent = src === "link" ? "✅ วางลิงก์" : "🔗 วางลิงก์"; }
+        if (st) {
+          const la = $id("ptLat") ? $id("ptLat").value.trim() : "", ln = $id("ptLng") ? $id("ptLng").value.trim() : "";
+          const coordTxt = la && ln ? ` (${la}, ${ln})` : "";
+          if (src === "gps") {
+            st.textContent = `📍 ได้พิกัดจาก GPS แล้ว${coordTxt}`;
+            st.style.display = "block";
+            st.className = "hint is-ok";
+          } else if (src === "map") {
+            st.textContent = `🗺️ เลือกพิกัดจากแผนที่แล้ว${coordTxt}`;
+            st.style.display = "block";
+            st.className = "hint is-ok";
+          } else if (src === "link") {
+            st.textContent = `🔗 ได้พิกัดจากลิงก์แล้ว${coordTxt}${extra ? " · " + extra : ""}`;
+            st.style.display = "block";
+            st.className = "hint is-ok";
+          } else if (src === "existing" && la && ln) {
+            st.textContent = `📌 พิกัดเดิม${coordTxt}`;
+            st.style.display = "block";
+            st.className = "hint";
+          } else {
+            st.textContent = "";
+            st.style.display = "none";
+            st.className = "hint";
+          }
+        }
+        syncPointTabsHeight();
+      }
+
       async function resolvePointLink() {
         const v = $id("ptLink").value.trim();
         if (!v) return;
         let info = parseMapsText(v);
         const isUrl = /^https?:\/\//i.test(v);
+        const wrap = $id("ptLinkWrap");
         if (info) {
           applyLinkInfo(info);
-          if (info.name || !isUrl) return;
+          if (info.name || !isUrl) {
+            if (wrap) wrap.style.display = "none";
+            setPointCoordSource("link", info.name);
+            return;
+          }
           // มีพิกัดแต่ไม่มีชื่อ → ให้เซิร์ฟเวอร์ลองดึงชื่อสถานที่จากลิงก์ต่อ (พิกัดที่ได้แล้วคงเดิม)
         } else if (!isUrl) { $id("ptLinkHint").textContent = "ไม่พบพิกัดในข้อความที่วาง"; return; }
         const keep = info;
-        const wrap = $id("ptLinkWrap");
         wrap.classList.add("busy");
         $id("ptLinkHint").textContent = "กำลังอ่านลิงก์...";
         try {
           const r = await apiGet("resolveMapLink", { url: v });
           if (!r || r.lat == null) throw new Error("ไม่พบพิกัดในลิงก์นี้");
-          applyLinkInfo(keep ? { lat: keep.lat, lng: keep.lng, name: r.name } : r);
+          const finalInfo = keep ? { lat: keep.lat, lng: keep.lng, name: r.name } : r;
+          applyLinkInfo(finalInfo);
+          if (wrap) wrap.style.display = "none";
+          setPointCoordSource("link", finalInfo.name);
         } catch (e) {
-          if (keep) return; // ได้พิกัดแล้ว แค่ไม่ได้ชื่อ ไม่ต้องแจ้งว่าล้มเหลว
+          if (keep) {
+            if (wrap) wrap.style.display = "none";
+            setPointCoordSource("link", keep.name);
+            return; // ได้พิกัดแล้ว แค่ไม่ได้ชื่อ ไม่ต้องแจ้งว่าล้มเหลว
+          }
           let msg = friendlyErrorMessage(e);
           if (/Unknown GET action/i.test(msg)) msg = "Apps Script ยังเป็นเวอร์ชันเก่า ให้วาง Code.gs ใหม่แล้ว Deploy เป็น New version";
           $id("ptLinkHint").textContent = "⚠️ อ่านลิงก์ไม่สำเร็จ: " + msg;
@@ -4605,13 +5118,14 @@
         if (!navigator.geolocation) return toast("อุปกรณ์นี้ไม่รองรับ GPS");
         const btn = $id("ptGpsBtn");
         btn.disabled = true;
-        btn.innerHTML = '<span class="mini-spin on"></span> กำลังหาตำแหน่ง...';
-        const reset = () => { btn.disabled = false; btn.textContent = "📍 ตำแหน่งปัจจุบัน"; };
+        btn.innerHTML = '<span class="mini-spin on"></span> กำลังหา...';
+        const reset = () => { btn.disabled = false; btn.textContent = "📍 GPS"; };
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            reset();
+            btn.disabled = false;
             applyLinkInfo({ lat: pos.coords.latitude, lng: pos.coords.longitude, name: "" });
-            $id("ptLinkHint").textContent = "✅ ใช้ตำแหน่งปัจจุบันแล้ว";
+            if ($id("ptLinkWrap")) $id("ptLinkWrap").style.display = "none";
+            setPointCoordSource("gps");
           },
           () => { reset(); toast("หาตำแหน่งไม่ได้ ตรวจสอบสิทธิ์ตำแหน่งของเบราว์เซอร์ (ต้องเปิดผ่าน https)"); },
           { enableHighAccuracy: true, timeout: 12000 });
@@ -4671,6 +5185,8 @@
         if (!pickLL) return toast("แตะบนแผนที่เพื่อเลือกตำแหน่งก่อน");
         $id("ptLat").value = pickLL[0].toFixed(6);
         $id("ptLng").value = pickLL[1].toFixed(6);
+        if ($id("ptLinkWrap")) $id("ptLinkWrap").style.display = "none";
+        setPointCoordSource("map");
         closeOverlay("pickMapOverlay");
       }
 
@@ -5671,6 +6187,22 @@
       }
 
       // ---------------- Stats ----------------
+      function setReportTab(tab) {
+        STATE.reportTab = tab || "overview";
+        document.querySelectorAll("#reportMainTabs button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.rtab === STATE.reportTab);
+        });
+        const pOverview = document.getElementById("statsTabOverview");
+        const pCompare = document.getElementById("statsTabCompare");
+        const pHistory = document.getElementById("statsTabHistory");
+        if (pOverview) pOverview.style.display = STATE.reportTab === "overview" ? "block" : "none";
+        if (pCompare) pCompare.style.display = STATE.reportTab === "compare" ? "block" : "none";
+        if (pHistory) pHistory.style.display = STATE.reportTab === "history" ? "block" : "none";
+        if (STATE.reportTab === "overview") renderStats();
+        else if (STATE.reportTab === "compare") renderMonthComparison();
+        else if (STATE.reportTab === "history") renderLogHistory();
+      }
+
       function setStatsPeriod(p) {
         STATE.statsPeriod = p;
         document
@@ -5762,6 +6294,272 @@
         onLogFuelFilterChange(next);
       }
 
+      function getAvailableCompareMonths() {
+        const set = new Set();
+        STATE.logs.forEach((l) => {
+          if (l.date && l.date.length >= 7) set.add(l.date.slice(0, 7));
+        });
+        return [...set].sort().reverse();
+      }
+
+      function formatMonthShortTh(ym) {
+        const thaiM = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+        const [y, m] = ym.split("-");
+        return `${thaiM[parseInt(m, 10) - 1]} ${String(parseInt(y, 10) + 543).slice(-2)}`;
+      }
+
+      function selectLatestCompareMonths() {
+        const months = getAvailableCompareMonths();
+        STATE.compareMonths = months.slice(0, 2);
+        renderMonthComparison();
+      }
+
+      function toggleCompareMonth(ym) {
+        const cur = new Set(STATE.compareMonths || []);
+        if (cur.has(ym)) cur.delete(ym);
+        else cur.add(ym);
+        STATE.compareMonths = [...cur];
+        renderMonthComparison();
+      }
+
+      function setCompareMetric(metric) {
+        STATE.compareMetric = metric;
+        document.querySelectorAll("#compareMetricTabs button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.metric === metric);
+        });
+        renderMonthComparison();
+      }
+
+      function renderMonthComparison() {
+        const card = document.getElementById("monthCompareCard");
+        const chipsEl = document.getElementById("compareMonthChips");
+        const emptyHint = document.getElementById("compareEmptyHint");
+        const bodyEl = document.getElementById("compareBody");
+        const tableEl = document.getElementById("compareTableWrap");
+        if (!card || !chipsEl || !bodyEl) return;
+
+        const available = getAvailableCompareMonths();
+        if (available.length < 2) {
+          chipsEl.innerHTML = "";
+          bodyEl.style.display = "none";
+          if (emptyHint) {
+            emptyHint.style.display = "block";
+            emptyHint.textContent = "ต้องมีข้อมูลอย่างน้อย 2 เดือนขึ้นไปจึงจะเปรียบเทียบได้";
+          }
+          return;
+        }
+
+        // กรองเดือนที่เลือกให้ตรงกับที่มีอยู่จริง ถ้ายังไม่ได้เลือกให้ตั้งค่าเริ่มต้นเป็น 2 เดือนล่าสุด
+        let selected = (STATE.compareMonths || []).filter((m) => available.includes(m));
+        if (!STATE._compareInitialized && selected.length < 2) {
+          selected = available.slice(0, 2);
+          STATE._compareInitialized = true;
+        }
+        STATE.compareMonths = selected;
+
+        chipsEl.innerHTML = available
+          .map((ym) => {
+            const on = selected.includes(ym);
+            return `<button type="button" class="quick-chip ${on ? "active" : ""}" onclick="toggleCompareMonth('${ym}')">${formatMonthShortTh(ym)}</button>`;
+          })
+          .join("");
+
+        if (selected.length < 2) {
+          bodyEl.style.display = "none";
+          if (emptyHint) {
+            emptyHint.style.display = "block";
+            emptyHint.textContent = `เลือกแล้ว ${selected.length} เดือน — แตะเลือกเพิ่มอีกอย่างน้อย ${2 - selected.length} เดือนเพื่อเปรียบเทียบ`;
+          }
+          if (STATE.compareChart) { STATE.compareChart.destroy(); STATE.compareChart = null; }
+          return;
+        }
+
+        if (emptyHint) emptyHint.style.display = "none";
+        bodyEl.style.display = "block";
+
+        const ordered = [...selected].sort();
+        const rows = ordered.map((ym) => {
+          const mLogs = STATE.logs.filter((l) => l.date && l.date.startsWith(ym));
+          const cost = mLogs.reduce((a, l) => a + (Number(l.totalCost) || 0), 0);
+          const dist = mLogs.reduce((a, l) => a + (l.distanceFromPrevious || 0), 0);
+          const liters = mLogs.reduce((a, l) => a + (Number(l.liters) || 0), 0);
+          const kmlLogs = mLogs.filter((l) => l.kml != null && l.kml > 0);
+          const kml = kmlLogs.length ? kmlLogs.reduce((a, l) => a + Number(l.kml), 0) / kmlLogs.length : 0;
+          const costKm = dist > 0 ? cost / dist : 0;
+          return { ym, label: formatMonthShortTh(ym), cost, dist, liters, kml, costKm, fills: mLogs.length };
+        });
+
+        const metric = STATE.compareMetric || "cost";
+        const metricMeta = {
+          cost: { label: "ค่าน้ำมัน (฿)", unit: " ฿", get: (r) => round2(r.cost) },
+          kml: { label: "กม./ลิตร เฉลี่ย", unit: " กม./ล.", get: (r) => round2(r.kml) },
+          dist: { label: "ระยะทางรวม (กม.)", unit: " กม.", get: (r) => round2(r.dist) },
+          liters: { label: "ปริมาณน้ำมัน (ล.)", unit: " ล.", get: (r) => round2(r.liters) },
+        }[metric];
+
+        if (typeof Chart !== "undefined") {
+          const cs = getComputedStyle(document.body);
+          const isLight = document.body.getAttribute("data-theme") === "light";
+          const gridColor = isLight ? "rgba(15, 23, 42, 0.06)" : "rgba(255, 255, 255, 0.07)";
+          const accentColor = cs.getPropertyValue("--accent").trim();
+          const goodColor = cs.getPropertyValue("--good").trim() || "#22d3b0";
+          const values = rows.map(metricMeta.get);
+          const bestVal = metric === "kml" ? Math.max(...values) : Math.min(...values.filter((v) => v > 0));
+
+          if (STATE.compareChart) STATE.compareChart.destroy();
+          STATE.compareChart = new Chart(document.getElementById("compareChart"), {
+            type: "bar",
+            data: {
+              labels: rows.map((r) => r.label),
+              datasets: [{
+                label: metricMeta.label,
+                data: values,
+                backgroundColor: values.map((v) => (v > 0 && v === bestVal ? goodColor : accentColor)),
+                borderRadius: 8,
+                maxBarThickness: 42,
+              }],
+            },
+            options: {
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => `${metricMeta.label}: ${fmt(ctx.parsed.y)}${metricMeta.unit}`,
+                  },
+                },
+              },
+              scales: {
+                x: { grid: { display: false }, border: { display: false } },
+                y: { beginAtZero: true, border: { display: false }, grid: { color: gridColor }, ticks: { callback: (v) => fmt(v) } },
+              },
+            },
+          });
+        }
+
+        if (tableEl) {
+          const items = [
+            { title: "ค่าน้ำมันรวม", unit: "฿", better: "low", digits: 0, get: (r) => r.cost },
+            { title: "กม./ลิตร เฉลี่ย", unit: "กม./ล.", better: "high", digits: 1, get: (r) => r.kml },
+            { title: "ระยะทางรวม", unit: "กม.", better: "high", digits: 0, get: (r) => r.dist },
+            { title: "บาท/กม.", unit: "฿", better: "low", digits: 2, get: (r) => r.costKm },
+            { title: "ปริมาณรวม", unit: "ล.", better: "low", digits: 1, get: (r) => r.liters },
+            { title: "ราคา/ลิตร", unit: "฿", better: "low", digits: 2, get: (r) => (r.liters > 0 ? r.cost / r.liters : 0) },
+            { title: "จำนวนครั้ง", unit: "ครั้ง", better: "none", digits: 0, get: (r) => r.fills },
+          ];
+
+          if (rows.length === 2) {
+            const [a, b] = rows;
+            let winsA = 0, winsB = 0;
+            const rowsHtml = items
+              .map((item) => {
+                const va = item.get(a);
+                const vb = item.get(b);
+                let clsA = "", clsB = "";
+                if (va > 0 && vb > 0 && va !== vb && item.better !== "none") {
+                  const aWins = item.better === "high" ? va > vb : va < vb;
+                  if (aWins) { clsA = "win"; clsB = "lose"; winsA++; }
+                  else { clsB = "win"; clsA = "lose"; winsB++; }
+                }
+                const sum = va + vb;
+                const pctA = sum > 0 ? Math.round((va / sum) * 100) : 50;
+                const pctB = sum > 0 ? 100 - pctA : 50;
+                return `
+                  <div class="fb-row">
+                    <div class="fb-vals">
+                      <span class="fb-val left mono ${clsA}">${va > 0 ? fmt(va, item.digits) : "--"} <small>${item.unit}</small></span>
+                      <span class="fb-lbl">${item.title}</span>
+                      <span class="fb-val right mono ${clsB}">${vb > 0 ? fmt(vb, item.digits) : "--"} <small>${item.unit}</small></span>
+                    </div>
+                    <div class="fb-split-bar">
+                      <div class="fb-bar-l"><div class="fb-fill ${clsA}" style="width:${pctA}%"></div></div>
+                      <div class="fb-bar-r"><div class="fb-fill ${clsB}" style="width:${pctB}%"></div></div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+
+            tableEl.innerHTML = `
+              <div class="card fb-board">
+                <div class="fb-scoreboard">
+                  <div class="fb-side left">
+                    <span class="fb-tname">${a.label}</span>
+                    <span class="fb-tbadge ${winsA > winsB ? "win" : ""}">${winsA > winsB ? "🏆 นำ" : "เดือนก่อน"}</span>
+                  </div>
+                  <div class="fb-score-center">
+                    <span class="fb-score-num mono ${winsA > winsB ? "win" : ""}">${winsA}</span>
+                    <span class="fb-score-sep">:</span>
+                    <span class="fb-score-num mono ${winsB > winsA ? "win" : ""}">${winsB}</span>
+                  </div>
+                  <div class="fb-side right">
+                    <span class="fb-tname">${b.label}</span>
+                    <span class="fb-tbadge ${winsB > winsA ? "win" : ""}">${winsB > winsA ? "🏆 นำ" : "ล่าสุด"}</span>
+                  </div>
+                </div>
+                <div class="fb-rows">${rowsHtml}</div>
+              </div>
+            `;
+          } else {
+            const winCounts = rows.map(() => 0);
+            const groupsHtml = items
+              .map((item) => {
+                const vals = rows.map(item.get);
+                const pos = vals.filter((v) => v > 0);
+                const bestV = pos.length >= 2 && item.better !== "none"
+                  ? (item.better === "high" ? Math.max(...pos) : Math.min(...pos))
+                  : null;
+                const worstV = pos.length >= 2 && item.better !== "none"
+                  ? (item.better === "high" ? Math.min(...pos) : Math.max(...pos))
+                  : null;
+                const hint = item.better === "high" ? "มาก = ดี" : (item.better === "low" ? "น้อย = ดี" : "");
+                const pills = vals
+                  .map((v, idx) => {
+                    let cls = "";
+                    if (v > 0 && bestV != null && worstV != null && bestV !== worstV) {
+                      if (v === bestV) { cls = "win"; winCounts[idx]++; }
+                      else if (v === worstV) cls = "lose";
+                    }
+                    return `
+                      <div class="fb-mpill ${cls}">
+                        <span class="m">${rows[idx].label}</span>
+                        <b class="mono">${v > 0 ? fmt(v, item.digits) : "--"} <small>${item.unit}</small></b>
+                      </div>
+                    `;
+                  })
+                  .join("");
+                return `
+                  <div class="fb-mgroup">
+                    <div class="fb-mgroup-head">
+                      <span>${item.title}</span>
+                      ${hint ? `<small>${hint}</small>` : ""}
+                    </div>
+                    <div class="fb-mgrid">${pills}</div>
+                  </div>
+                `;
+              })
+              .join("");
+
+            const maxWins = Math.max(...winCounts);
+            const leadersHtml = rows
+              .map((r, idx) => {
+                const isTop = maxWins > 0 && winCounts[idx] === maxWins;
+                return `<div class="fb-leader-chip ${isTop ? "win" : ""}">
+                  <span>${isTop ? "🏆 " : ""}${r.label}</span>
+                  <b class="mono">${winCounts[idx]} แต้ม</b>
+                </div>`;
+              })
+              .join("");
+
+            tableEl.innerHTML = `
+              <div class="card fb-board">
+                <div class="fb-leaders">${leadersHtml}</div>
+                <div class="fb-mgroups">${groupsHtml}</div>
+              </div>
+            `;
+          }
+        }
+      }
+
       async function renderStats() {
         if (!STATE.activeCarId) return;
         populateLogMonthFilter();
@@ -5824,24 +6622,17 @@
         document.getElementById("statCostKm").innerHTML =
           (totals.avgCostPerKm != null ? fmt(totals.avgCostPerKm, 2) : "--") +
           "<small> ฿</small>";
-        document.getElementById("statLiters").innerHTML =
-          fmt(totalLiters, 1) + "<small> ล.</small>";
-        document.getElementById("statLitersSub").textContent =
-          logs.length ? `เฉลี่ย ${fmt(totalLiters / logs.length, 1)} ล./ครั้ง` : "--";
-        document.getElementById("statFills").innerHTML =
-          fmt(logs.length) + "<small> ครั้ง</small>";
-        document.getElementById("statFillsSub").textContent =
-          `เต็มถัง ${fullCount} · ไม่เต็ม ${logs.length - fullCount}`;
-        document.getElementById("statAvgPrice").innerHTML =
-          (avgPrice > 0 ? fmt(avgPrice, 2) : "--") + "<small> ฿</small>";
-        document.getElementById("statPriceRange").textContent =
-          prices.length ? `${fmt(Math.min(...prices), 2)} – ${fmt(Math.max(...prices), 2)} ฿/ล.` : "--";
-        document.getElementById("statAvgFill").innerHTML =
-          (avgFill > 0 ? fmt(avgFill) : "--") + "<small> ฿</small>";
-        document.getElementById("statMaxFillSub").textContent =
-          maxFill > 0 ? `เติมสูงสุด ${fmt(maxFill)} ฿` : "--";
+        document.getElementById("statLiters").textContent =
+          fmt(totalLiters, 1) + " ล.";
+        document.getElementById("statFills").textContent =
+          fmt(logs.length) + " ครั้ง";
+        document.getElementById("statAvgPrice").textContent =
+          (avgPrice > 0 ? fmt(avgPrice, 2) : "--") + " ฿";
+        document.getElementById("statAvgFill").textContent =
+          (avgFill > 0 ? fmt(avgFill) : "--") + " ฿";
 
         renderFuelBreakdown(logs, totals.totalCost);
+        renderMonthComparison();
 
         const map = {};
         logs.forEach((l) => {
@@ -6235,71 +7026,122 @@
         renderLogHistory(); // รีเฟรชแค่รายการประวัติ ไม่ต้องคำนวณกราฟใหม่
       }
 
-      // 1. ฟังก์ชันสร้างรายชื่อเดือนใส่ดรอปดาวน์ของหน้าหลัก
-      function populateMainMonthDropdown() {
-        const select = document.getElementById("mainMonthFilter");
-        if (!select) return;
+      function formatMainMonthLabel(ym) {
+        if (!ym || !ym.includes("-")) return "เลือกเดือน";
+        const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+        const [yyyy, mm] = ym.split("-");
+        const name = thaiMonths[parseInt(mm, 10) - 1] || mm;
+        return `${name} ${parseInt(yyyy, 10) + 543}`;
+      }
 
+      // 1. ฟังก์ชันสร้างรายชื่อเดือนสำหรับแถบเลือกเดือนและ Spinner หน้าหลัก
+      function populateMainMonthDropdown() {
         const carLogs = STATE.logs.filter((l) => l.carId === STATE.activeCarId);
         const monthsMap = {};
 
         carLogs.forEach((l) => {
-          // ข้อมูลใน Sheets คือ 2026-07-08 ให้ตัดแค่ 7 ตัวแรกจะได้ "2026-07"
           if (l.date && l.date.length >= 7) {
-            const monthKey = l.date.substring(0, 7);
-            monthsMap[monthKey] = true;
+            monthsMap[l.date.substring(0, 7)] = true;
           }
         });
 
         const sortedMonths = Object.keys(monthsMap).sort().reverse();
-        const thaiMonths = [
-          "ม.ค.",
-          "ก.พ.",
-          "มี.ค.",
-          "เม.ย.",
-          "พ.ค.",
-          "มิ.ย.",
-          "ก.ค.",
-          "ส.ค.",
-          "ก.ย.",
-          "ต.ค.",
-          "พ.ย.",
-          "ธ.ค.",
-        ];
-
-        select.innerHTML = sortedMonths
-          .map((m) => {
-            const [yyyy, mm] = m.split("-"); // แยกปีและเดือนจาก "2026-07"
-            const name = thaiMonths[parseInt(mm) - 1];
-            const thaiYear = parseInt(yyyy) + 543;
-            return `<option value="${m}">${name} ${thaiYear}</option>`;
-          })
-          .join("");
-
-        if (sortedMonths.includes(STATE.mainMonth)) {
-          select.value = STATE.mainMonth;
-        } else if (sortedMonths.length > 0) {
+        if (!sortedMonths.includes(STATE.mainMonth) && sortedMonths.length > 0) {
           STATE.mainMonth = sortedMonths[0];
-          select.value = STATE.mainMonth;
         }
+
+        const lbl = document.getElementById("mainMonthLabel");
+        if (lbl) lbl.textContent = formatMainMonthLabel(STATE.mainMonth);
 
         STATE.mainMonthList = sortedMonths;
         updateMonthNavButtons();
       }
 
-      // ปุ่มลูกศรซ้าย/ขวาข้างดรอปดาวน์เดือน — sortedMonths เรียงใหม่ไปเก่า (index 0
-      // = เดือนล่าสุด) กด "ก่อนหน้า" (ลูกศรซ้าย) = ย้อนไปเดือนที่เก่ากว่า = index มากขึ้น
-      // กด "ถัดไป" (ลูกศรขวา) = ไปเดือนที่ใหม่กว่า = index น้อยลง
+      // ---- Month & Year Wheel Spinner (#monthPickerOverlay) ----
+      const MP_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+      let mpYearsList = [];
+      let mpBound = false;
+
+      function mpBuildWheels() {
+        const mCol = $id("mpMonths"), yCol = $id("mpYears");
+        if (!mCol || !yCol) return;
+        const yearsSet = new Set([new Date().getFullYear()]);
+        (STATE.mainMonthList || []).forEach((ym) => {
+          const y = parseInt(ym.split("-")[0], 10);
+          if (!isNaN(y)) yearsSet.add(y);
+        });
+        if (STATE.mainMonth) {
+          const curY = parseInt(STATE.mainMonth.split("-")[0], 10);
+          if (!isNaN(curY)) yearsSet.add(curY);
+        }
+        mpYearsList = [...yearsSet].sort((a, b) => a - b);
+
+        mCol.innerHTML = MP_MONTHS.map((name, i) => `<div class="tp-item" data-i="${i}">${name}</div>`).join("");
+        yCol.innerHTML = mpYearsList.map((y, i) => `<div class="tp-item" data-i="${i}">${y + 543}</div>`).join("");
+
+        if (!mpBound) {
+          mpBound = true;
+          [mCol, yCol].forEach((col) => {
+            let t = 0;
+            col.addEventListener("scroll", () => {
+              clearTimeout(t);
+              t = setTimeout(() => tpMark(col), 40);
+            }, { passive: true });
+            col.addEventListener("click", (e) => {
+              const it = e.target.closest(".tp-item");
+              if (it) col.scrollTo({ top: Number(it.dataset.i) * TP_ROW, behavior: "smooth" });
+            });
+          });
+        }
+      }
+
+      function mpSet(monthIdx, yearVal, smooth) {
+        const mCol = $id("mpMonths"), yCol = $id("mpYears");
+        const yIdx = Math.max(0, mpYearsList.indexOf(yearVal));
+        const mIdx = Math.max(0, Math.min(11, monthIdx));
+        [[mCol, mIdx], [yCol, yIdx]].forEach(([col, idx]) => {
+          if (!col) return;
+          col.scrollTo({ top: idx * TP_ROW, behavior: smooth ? "smooth" : "auto" });
+          if (!smooth) tpMark(col);
+        });
+      }
+
+      function openMonthPicker() {
+        mpBuildWheels();
+        $id("monthPickerOverlay").classList.add("open");
+        const parts = (STATE.mainMonth || new Date().toISOString().slice(0, 7)).split("-");
+        const y = parseInt(parts[0], 10) || new Date().getFullYear();
+        const m = (parseInt(parts[1], 10) || 1) - 1;
+        setTimeout(() => mpSet(m, y, false), 60);
+      }
+
+      function mpLatest() {
+        const latest = (STATE.mainMonthList && STATE.mainMonthList[0]) || new Date().toISOString().slice(0, 7);
+        const [y, m] = latest.split("-").map(Number);
+        mpSet(m - 1, y, true);
+      }
+
+      function mpOk() {
+        const mIdx = Math.max(0, Math.min(11, Math.round($id("mpMonths").scrollTop / TP_ROW)));
+        const yIdx = Math.max(0, Math.min(mpYearsList.length - 1, Math.round($id("mpYears").scrollTop / TP_ROW)));
+        const nextYm = `${mpYearsList[yIdx]}-${String(mIdx + 1).padStart(2, "0")}`;
+        closeOverlay("monthPickerOverlay");
+        changeMainMonth(nextYm);
+      }
+
       function stepMainMonth(direction) {
         const list = STATE.mainMonthList || [];
-        const idx = list.indexOf(STATE.mainMonth);
+        let idx = list.indexOf(STATE.mainMonth);
+        if (idx === -1 && list.length) {
+          // กรณีเลือกเดือนที่ไม่มีข้อมูลจาก Spinner: หาเดือนใกล้เคียงที่สุดในรายการ
+          idx = direction > 0 ? 0 : list.length - 1;
+          changeMainMonth(list[idx]);
+          return;
+        }
         if (idx === -1) return;
         const newIdx = idx + direction;
         if (newIdx < 0 || newIdx >= list.length) return;
-        STATE.mainMonth = list[newIdx];
-        const select = document.getElementById("mainMonthFilter");
-        if (select) select.value = STATE.mainMonth;
-        changeMainMonth(STATE.mainMonth);
+        changeMainMonth(list[newIdx]);
       }
 
       // เปิด/ปิดปุ่มลูกศรตามตำแหน่งปัจจุบันในลิสต์เดือน กันกดเลยขอบ
@@ -6413,10 +7255,10 @@
             trendEl.style.display = "inline-flex";
             if (diff > 0.05) {
               trendEl.className = "gauge-trend-pill up";
-              trendEl.textContent = `▲ ดีขึ้น +${fmt(diff, 1)} จากรอบก่อน`;
+              trendEl.textContent = `▲ +${fmt(diff, 1)} จากรอบก่อน`;
             } else if (diff < -0.05) {
               trendEl.className = "gauge-trend-pill down";
-              trendEl.textContent = `▼ แย่ลง ${fmt(diff, 1)} จากรอบก่อน`;
+              trendEl.textContent = `▼ ${fmt(diff, 1)} จากรอบก่อน`;
             } else {
               trendEl.className = "gauge-trend-pill";
               trendEl.textContent = "● เท่ารอบก่อน";
@@ -6532,11 +7374,101 @@
       // 3. ฟังก์ชันเหตุการณ์ตอนกดเปลี่ยนเดือนที่ดรอปดาวน์หน้าหลัก
       function changeMainMonth(val) {
         STATE.mainMonth = val;
+        const lbl = document.getElementById("mainMonthLabel");
+        if (lbl) lbl.textContent = formatMainMonthLabel(val);
         renderMainLogs(); // สั่งอัปเดตรายการประวัติของเดือนนั้นบนหน้าหลัก
         updateHomeMonthSummary(); // สั่งอัปเดตยอดสรุปด้านบนให้ตรงกับเดือนที่เลือก
         updateMonthNavButtons(); // อัปเดตสถานะปุ่มลูกศรซ้าย/ขวา
         renderHomeChart(); // สั่งอัปเดตกราฟแนวโน้มให้ตรงกับเดือนที่เลือก
       }
+
+      // ปัดซ้าย-ขวาบนแถบเลือกเดือน (#monthFilterBar) พร้อมแอนิเมชันลื่นตามนิ้วและสไลด์เปลี่ยนเดือน
+      (function initMonthBarSwipe() {
+        const bar = document.getElementById("monthFilterBar");
+        const wrap = bar && bar.querySelector(".month-select-wrap");
+        if (!bar || !wrap) return;
+        let x0 = 0, y0 = 0, curDx = 0, mode = null, suppressClick = false;
+
+        bar.addEventListener("click", (e) => {
+          if (suppressClick) {
+            suppressClick = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
+        bar.addEventListener("touchstart", (e) => {
+          if (e.touches.length !== 1) return;
+          x0 = e.touches[0].clientX;
+          y0 = e.touches[0].clientY;
+          curDx = 0;
+          mode = null;
+          suppressClick = false;
+          wrap.style.transition = "none";
+        }, { passive: true });
+
+        bar.addEventListener("touchmove", (e) => {
+          if (e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - x0;
+          const dy = e.touches[0].clientY - y0;
+          if (!mode) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            mode = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+          }
+          if (mode !== "x") return;
+          e.preventDefault();
+          suppressClick = true;
+          curDx = Math.max(-44, Math.min(44, dx * 0.55));
+          wrap.style.transform = `translate3d(${curDx}px, 0, 0)`;
+          wrap.style.opacity = String(Math.max(0.35, 1 - Math.abs(curDx) / 60));
+        }, { passive: false });
+
+        const finish = () => {
+          if (mode !== "x") { mode = null; return; }
+          mode = null;
+          const dx = curDx;
+          curDx = 0;
+          if (Math.abs(dx) < 12) {
+            wrap.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
+            wrap.style.transform = "";
+            wrap.style.opacity = "";
+            setTimeout(() => { suppressClick = false; }, 120);
+            return;
+          }
+          const prevVal = STATE.mainMonth;
+          const step = dx < 0 ? -1 : 1;
+          const outX = dx < 0 ? -48 : 48;
+          const inX = -outX;
+          wrap.style.transition = "transform 0.14s ease-in, opacity 0.14s ease";
+          wrap.style.transform = `translate3d(${outX}px, 0, 0)`;
+          wrap.style.opacity = "0";
+          setTimeout(() => {
+            if (typeof stepMainMonth === "function") stepMainMonth(step);
+            if (STATE.mainMonth === prevVal) {
+              wrap.style.transition = "transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease";
+              wrap.style.transform = "";
+              wrap.style.opacity = "";
+              setTimeout(() => { suppressClick = false; }, 120);
+              return;
+            }
+            wrap.style.transition = "none";
+            wrap.style.transform = `translate3d(${inX}px, 0, 0)`;
+            void wrap.offsetWidth;
+            wrap.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
+            wrap.style.transform = "translate3d(0, 0, 0)";
+            wrap.style.opacity = "1";
+            setTimeout(() => {
+              wrap.style.transition = "";
+              wrap.style.transform = "";
+              wrap.style.opacity = "";
+              suppressClick = false;
+            }, 230);
+          }, 140);
+        };
+
+        bar.addEventListener("touchend", finish, { passive: true });
+        bar.addEventListener("touchcancel", finish, { passive: true });
+      })();
 
       // ---------------- สีกราฟแนวโน้ม: กันสีแท่ง/เส้นกลืนกัน ----------------
       // กราฟแท่ง (ค่าน้ำมัน) ใช้ --accent ซึ่งเปลี่ยนตามธีมสีที่ผู้ใช้เลือกได้ 8 แบบ
@@ -6733,7 +7665,7 @@
           const avgPpl = litersData.reduce((a, b) => a + b, 0) > 0
             ? costData.reduce((a, b) => a + b, 0) / litersData.reduce((a, b) => a + b, 0)
             : 0;
-          if (subEl) subEl.textContent = "เปรียบเทียบค่าน้ำมันแต่ละครั้งกับค่าเฉลี่ย";
+          if (subEl) subEl.textContent = "ค่าน้ำมันเทียบค่าเฉลี่ย";
           if (insightsEl) {
             insightsEl.innerHTML = `
               <div class="chart-ins-item"><span>เฉลี่ย/ครั้ง</span><b class="mono">${fmt(avgCost)} ฿</b></div>
@@ -6778,7 +7710,7 @@
           const avgKml = validKml.length ? validKml.reduce((a, b) => a + b, 0) / validKml.length : 0;
           const bestKml = validKml.length ? Math.max(...validKml) : 0;
           const worstKml = validKml.length ? Math.min(...validKml) : 0;
-          if (subEl) subEl.textContent = "อัตราสิ้นเปลืองแต่ละรอบเทียบค่าเฉลี่ย";
+          if (subEl) subEl.textContent = "กม./ลิตร เทียบค่าเฉลี่ย";
           if (insightsEl) {
             insightsEl.innerHTML = `
               <div class="chart-ins-item"><span>เฉลี่ย</span><b class="mono">${avgKml > 0 ? fmt(avgKml, 1) : "--"} กม./ล.</b></div>
@@ -6831,7 +7763,7 @@
           const avgDist = distData.filter((d) => d > 0).length
             ? totDist / distData.filter((d) => d > 0).length
             : 0;
-          if (subEl) subEl.textContent = "ระยะทางที่วิ่งได้ & ปริมาณน้ำมันที่เติม";
+          if (subEl) subEl.textContent = "ระยะทาง & ปริมาณน้ำมัน";
           if (insightsEl) {
             insightsEl.innerHTML = `
               <div class="chart-ins-item"><span>ระยะทางรวม</span><b class="mono">${fmt(totDist)} กม.</b></div>
@@ -6916,7 +7848,7 @@
       }
 
       function hideChartTooltips() {
-        [STATE.homeTrendChart, STATE.costChart, STATE.kmlChart, STATE.fuelLevelChart].forEach((ch) => {
+        [STATE.homeTrendChart, STATE.costChart, STATE.kmlChart, STATE.fuelLevelChart, STATE.compareChart].forEach((ch) => {
           if (!ch || !ch.tooltip) return;
           if (ch.tooltip.getActiveElements && ch.tooltip.getActiveElements().length) {
             ch.setActiveElements([]);

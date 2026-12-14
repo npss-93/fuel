@@ -1548,11 +1548,17 @@ input:checked + .slider:before {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.44);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   z-index: 50;
   display: none;
   align-items: flex-end;
   justify-content: center;
+}
+body:has(.overlay.open) {
+  overflow: hidden;
+  touch-action: none;
 }
 .overlay.open {
   display: flex;
@@ -1561,10 +1567,14 @@ input:checked + .slider:before {
   background: var(--bg-elev);
   width: 100%;
   max-width: 560px;
-  border-radius: 24px 24px 0 0;
-  padding: 10px 20px calc(24px + var(--safe-b));
-  max-height: 88vh;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.6);
+  padding: 10px 18px calc(22px + var(--safe-b));
+  max-height: 90vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   animation: slideUp 0.25s ease;
 }
 @keyframes slideUp {
@@ -1601,10 +1611,13 @@ input:checked + .slider:before {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 18px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* ---------- Toast ---------- */
@@ -4000,4 +4013,1105 @@ body {
 }
 .settings-accordion summary::-webkit-details-marker {
   display: none;
+}
+
+/* ============================================================
+   POLISH FROM REAL-DEVICE SCREENSHOTS (384 x 824)
+   ============================================================ */
+
+/* 1. Symmetrical Hero Slides & Single-Line Trend Pill */
+.hero-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.wallet-spend-label {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.gauge-trend-pill {
+  font-size: 9.5px;
+  padding: 1px 6px;
+}
+
+/* 2. Single-Line Chart Header (no wrapping) */
+.home-chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.home-chart-head .htitle {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.home-chart-head .hsub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+  font-size: 11px;
+}
+
+/* 3. Compact Add/Edit Log Popup (fits 824px height with zero scroll) */
+#view-log .log-sheet-header {
+  margin-bottom: 8px;
+  padding: 2px 0 4px;
+}
+#view-log .expense-amount-hero {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 18px;
+}
+#view-log .expense-amount-head {
+  margin-bottom: 8px;
+}
+#view-log .expense-amount-head .segmented button {
+  white-space: nowrap;
+  padding: 5px 10px;
+}
+#view-log .expense-big-input {
+  height: 44px;
+  font-size: 19px !important;
+  padding: 8px 34px 8px 12px !important;
+}
+#view-log .log-extra-card {
+  margin-bottom: 8px;
+  border-radius: 16px;
+}
+#view-log .log-extra-card .expense-group-row {
+  padding: 8px 0;
+}
+#view-log .log-optional-details {
+  margin: 0;
+  padding: 8px 12px;
+}
+#view-log .log-sticky-footer {
+  margin-top: 8px;
+  padding: 0;
+}
+#view-log .log-sticky-footer .btn {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+/* 4. Extra-Small Font Scale ("เล็กมาก") */
+[data-ui-scale="xs"] main { font-size: 12.5px; }
+[data-ui-scale="xs"] main .wallet-spend-amount { font-size: 21px; }
+[data-ui-scale="xs"] main .wallet-spend-label { font-size: 10px; }
+[data-ui-scale="xs"] main .wallet-compare-badge { font-size: 9.5px; }
+[data-ui-scale="xs"] main .card,
+[data-ui-scale="xs"] main .home-chart-card,
+[data-ui-scale="xs"] main .report-kpi-card { padding: 9px 10px; border-radius: 14px; }
+[data-ui-scale="xs"] main .section-title { font-size: 12px; margin: 12px 0 6px; }
+[data-ui-scale="xs"] main .metric-tile .v,
+[data-ui-scale="xs"] main .report-kpi-card .v { font-size: 13px; }
+[data-ui-scale="xs"] main .log-card-title .fuel-name { font-size: 12.5px; }
+[data-ui-scale="xs"] main .log-card-cost { font-size: 12.5px; }
+[data-ui-scale="xs"] main .quick-chip { font-size: 11px; padding: 5px 10px; }
+
+/* ============================================================
+   MONTH-TO-MONTH COMPARISON (#monthCompareCard)
+   ============================================================ */
+.compare-card {
+  padding: 14px;
+}
+.compare-metric-tabs {
+  margin: 6px 0 12px;
+  padding: 3px;
+}
+.compare-metric-tabs button {
+  padding: 6px 4px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.compare-table-wrap {
+  margin-top: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.compare-table th {
+  text-align: left;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  color: var(--text);
+}
+.compare-table tr:last-child td {
+  border-bottom: none;
+}
+.cmp-diff {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  margin-left: 3px;
+}
+.cmp-diff.good {
+  background: rgba(34, 211, 176, 0.16);
+  color: var(--good);
+}
+.cmp-diff.bad {
+  background: rgba(255, 84, 112, 0.16);
+  color: var(--bad);
+}
+
+/* ============================================================
+   CLEAN 3-TAB REPORT UI & VERTICAL MONTH COMPARISON CARDS
+   ============================================================ */
+.report-main-tabs {
+  margin-bottom: 14px;
+}
+.report-main-tabs button {
+  font-size: 12.5px;
+  padding: 8px 6px;
+  white-space: nowrap;
+}
+.report-compact-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.report-sub-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 12px 10px;
+  margin-top: 10px;
+}
+.report-sub-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  min-width: 0;
+}
+.report-sub-item span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.report-sub-item b {
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.compare-cards-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.compare-month-card {
+  padding: 14px;
+  margin-top: 0 !important;
+}
+.compare-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.compare-month-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+}
+.compare-month-cost {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.compare-month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cmp-cell {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cmp-cell span {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cmp-cell b {
+  font-size: 12.5px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  .compare-cards-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .compare-cards-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ============================================================
+   CHARTS GAP & ITEM-BY-ITEM MONTH COMPARISON (.cmp-metric-card)
+   ============================================================ */
+.stats-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.cmp-metric-card {
+  padding: 13px 14px;
+  margin-top: 0 !important;
+}
+.cmp-metric-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.cmp-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cmp-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.cmp-m-lbl {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.cmp-m-val {
+  font-weight: 700;
+  color: var(--text);
+}
+.cmp-row.good .cmp-m-lbl,
+.cmp-row.good .cmp-m-val {
+  color: var(--good);
+}
+.cmp-row.bad .cmp-m-lbl,
+.cmp-row.bad .cmp-m-val {
+  color: var(--bad);
+}
+.cmp-bar-bg {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.cmp-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+}
+.cmp-bar-fill.good {
+  background: var(--good);
+}
+.cmp-bar-fill.bad {
+  background: var(--bad);
+}
+
+/* ============================================================
+   FOOTBALL SCOREBOARD STYLE MONTH COMPARISON (.fb-board)
+   ============================================================ */
+#compareTableWrap.compare-cards-list {
+  display: block;
+}
+.fb-board {
+  padding: 14px;
+}
+.fb-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.fb-team {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.fb-team.right {
+  align-items: flex-end;
+}
+.fb-tname {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.fb-tscore {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.fb-tscore.win {
+  background: rgba(34, 211, 176, 0.16);
+  color: var(--good);
+}
+.fb-vs {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-dim);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fb-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fb-vals {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.fb-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.fb-val.left { text-align: left; }
+.fb-val.right { text-align: right; }
+.fb-val small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.fb-val.win { color: var(--good); }
+.fb-val.lose { color: var(--bad); }
+.fb-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.fb-split-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  height: 6px;
+}
+.fb-bar-l,
+.fb-bar-r {
+  background: var(--surface-2);
+  border-radius: 99px;
+  overflow: hidden;
+  display: flex;
+}
+.fb-bar-l {
+  justify-content: flex-end;
+}
+.fb-bar-r {
+  justify-content: flex-start;
+}
+.fb-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--text-dim);
+}
+.fb-fill.win { background: var(--good); }
+.fb-fill.lose { background: var(--bad); }
+
+.fb-multi-head,
+.fb-multi-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  text-align: right;
+}
+.fb-multi-head {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.fb-multi-head span:first-child,
+.fb-multi-row .fb-lbl {
+  text-align: left;
+  grid-column: span 1;
+}
+.fb-multi-row {
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+.fb-multi-row:last-child {
+  border-bottom: none;
+}
+
+/* ============================================================
+   POLISHED SCOREBOARD & MULTI-MONTH PILLS (.fb-scoreboard, .fb-mgrid)
+   ============================================================ */
+.fb-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 10%, var(--surface-2)),
+    var(--surface-2)
+  );
+  border: 1px solid var(--border);
+}
+.fb-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.fb-side.right {
+  align-items: flex-end;
+}
+.fb-tbadge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.fb-tbadge.win {
+  background: rgba(34, 211, 176, 0.18);
+  color: var(--good);
+}
+.fb-score-center {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.fb-score-num {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-muted);
+  line-height: 1;
+}
+.fb-score-num.win {
+  color: var(--good);
+}
+.fb-score-sep {
+  font-weight: 700;
+  color: var(--text-dim);
+}
+.fb-row {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+}
+.fb-rows {
+  gap: 8px;
+}
+.fb-fill.win {
+  box-shadow: 0 0 8px rgba(34, 211, 176, 0.4);
+}
+
+/* 3+ Months Clear Scoreboard Grid */
+.fb-leaders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.fb-leader-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.fb-leader-chip.win {
+  background: rgba(34, 211, 176, 0.14);
+  border-color: rgba(34, 211, 176, 0.4);
+  color: var(--good);
+}
+.fb-mgroups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fb-mgroup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+.fb-mgroup-head small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.fb-mgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  gap: 6px;
+}
+.fb-mpill {
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fb-mpill .m {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.fb-mpill b {
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.fb-mpill b small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.fb-mpill.win {
+  background: rgba(34, 211, 176, 0.12);
+  border-color: rgba(34, 211, 176, 0.45);
+}
+.fb-mpill.win .m,
+.fb-mpill.win b {
+  color: var(--good);
+}
+.fb-mpill.lose {
+  background: rgba(255, 84, 112, 0.1);
+  border-color: rgba(255, 84, 112, 0.38);
+}
+.fb-mpill.lose .m,
+.fb-mpill.lose b {
+  color: var(--bad);
+}
+
+#monthFilterBar {
+  touch-action: pan-y;
+}
+#monthFilterBar {
+  overflow: hidden;
+}
+
+/* Month & Year Wheel Spinner (#monthPickerOverlay) */
+.month-picker-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  width: 100%;
+  height: 34px;
+  padding: 0 28px;
+  line-height: 1;
+  text-align: center;
+  touch-action: pan-y;
+}
+.tp-col.mp-col-month {
+  width: 132px;
+}
+.tp-col.mp-col-year {
+  width: 94px;
+}
+.tp-col.mp-col-month .tp-item {
+  font-size: 16px;
+}
+.tp-col.mp-col-month .tp-item.sel {
+  font-size: 19px;
+}
+
+/* Slimmer Compact Month Filter Bar */
+#monthFilterBar.month-filter-bar {
+  padding: 4px 5px;
+  margin-top: 4px;
+  margin-bottom: 10px;
+}
+#monthFilterBar .month-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+#monthFilterBar .month-picker-btn {
+  height: 28px;
+  font-size: 13.5px;
+}
+
+/* ============================================================
+   REDESIGNED TRIP VIEW V3 (.trip-v3-card, .trip-hero-card)
+   ============================================================ */
+.trip-new-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #161004;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.trip-new-btn:active {
+  transform: scale(0.95);
+}
+.trip-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.trip-v3-card {
+  cursor: pointer;
+  padding: 14px;
+  margin-bottom: 0;
+}
+.trip-card-date {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.trip-card-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.tcm-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tcm-item span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.tcm-item b {
+  font-size: 13.5px;
+  color: var(--text);
+}
+.trip-hero-card {
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.trip-hero-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.thk-item {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.thk-item span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.thk-item b {
+  font-size: 15px;
+  color: var(--text);
+}
+.trip-quick-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.trip-pt-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+@media (min-width: 768px) {
+  .trip-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trip-hero-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ============================================================
+   COMPACT TRIP HERO STRIP & 1-TAP CHECK-IN BAR
+   ============================================================ */
+.trip-hero-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.ths-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  min-width: 0;
+}
+.ths-item span {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.ths-item b {
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.ths-item b small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.trip-quick-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.95fr;
+  gap: 6px;
+}
+.trip-quick-grid .quick-action-btn {
+  padding: 10px 6px;
+  font-size: 12px;
+}
+.trip-map-compact {
+  height: 200px;
+  margin: 10px 0;
+}
+
+/* ============================================================
+   POLISHED TRIP LIST & CONNECTED TIMELINE (V3)
+   ============================================================ */
+.trip-v3-card.is-active-trip {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) 12%, var(--surface)),
+    var(--surface) 72%
+  );
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
+}
+.trip-card-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.trip-card-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.trip-card-ic.active {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.trip-live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 5px;
+  animation: tripPulse 1.6s ease-in-out infinite;
+}
+@keyframes tripPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.75); }
+}
+.trip-list-quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.trip-list-quick .quick-action-btn {
+  padding: 9px 8px;
+  font-size: 12px;
+}
+
+/* Connected Vertical Timeline */
+.trip-timeline {
+  position: relative;
+  margin-top: 10px;
+}
+.trip-tl-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.trip-tl-rail {
+  width: 30px;
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.trip-tl-rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--accent) 28%, var(--border));
+}
+.trip-tl-row .trip-pin {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.trip-pin.has-fuel {
+  background: var(--accent-2);
+  color: #161004;
+}
+.trip-tl-row .trip-point {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 13px;
+}
+.trip-tl-leg-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.trip-tl-dot {
+  position: relative;
+  z-index: 1;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.trip-leg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text);
+}
+.trip-leg-pill small {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* Compact Expandable Timeline Stops */
+.trip-tl-row .trip-point.compact {
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.trip-tl-row .trip-point.compact .trip-point-name {
+  font-size: 14px;
+}
+.trip-pt-chev {
+  font-size: 10px;
+  color: var(--text-dim);
+  transition: transform 0.2s ease;
+}
+.trip-point.expanded .trip-pt-chev {
+  transform: rotate(180deg);
+}
+.trip-pt-extra {
+  display: none;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+.trip-point.expanded .trip-pt-extra {
+  display: block;
+}
+.trip-tl-leg-row {
+  padding: 3px 0;
+}
+
+/* Borderless Route Leg Line & Expandable Stop Name */
+.trip-leg-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 2px 0;
+}
+.trip-leg-line small {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+.trip-tl-row .trip-point.compact .trip-point-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trip-tl-row .trip-point.compact.expanded .trip-point-name {
+  white-space: normal;
+  overflow: visible;
+  word-break: break-word;
+}
+
+/* Fixed Consistent Height Across Point Modal Tabs & List Depart Wrap */
+.pt-tabs-body {
+  height: 330px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+.trip-list-quick-wrap {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* Compact Zero-Scroll Point Modal */
+.pt-modal-tabs {
+  margin-bottom: 8px;
+  padding: 3px;
+}
+.pt-modal-tabs button {
+  padding: 5px 4px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+#pointModalOverlay .pt-tabs-body {
+  height: auto;
+  min-height: 270px;
+  overflow: visible;
+  margin-bottom: 10px;
+}
+#pointModalOverlay .expense-group-row {
+  padding: 9px 0;
+}
+#pointModalOverlay .field {
+  margin-bottom: 6px;
+}
+#pointModalOverlay .expense-group-row .field:last-child {
+  margin-bottom: 0;
+}
+
+/* Equal Height Anchored to Main Tab Across All 3 Point Modal Tabs */
+#pointModalOverlay .pt-tabs-body {
+  min-height: 220px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+/* Coordinate Source Active Highlight */
+.coord-src-btn.is-active {
+  border-color: var(--accent);
+  background: rgba(34, 197, 94, 0.14);
+  color: var(--accent);
+  font-weight: 600;
+}
+#ptCoordStatus.is-ok {
+  color: var(--accent);
+  font-weight: 500;
 }
