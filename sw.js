@@ -1,6 +1,6 @@
 // Service worker แบบง่าย: ให้ติดตั้งเป็นแอปได้ + เปิดได้แม้ออฟไลน์ (เฉพาะไฟล์ของแอปเอง)
 // ใช้ network-first จึงได้เวอร์ชันล่าสุดเสมอเมื่อออนไลน์ ไม่ต้องล้างแคชเองหลังอัปเดตโค้ด
-const CACHE = "fullfuel-v1";
+const CACHE = "fullfuel-v2";
 const SHELL = ["./", "./index.html", "./styles.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

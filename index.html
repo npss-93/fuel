@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <!-- Font Awesome 5.15.4 -->
@@ -39,6 +39,35 @@
   </head>
   <body data-theme="dark" data-color-theme="orange">
     <div id="app">
+      <!-- ============ DESKTOP SIDEBAR (แสดงบนจอ >= 1024px) ============ -->
+      <aside class="desktop-sidebar" aria-label="เมนูหลัก">
+        <div class="sidebar-brand">
+          <div class="brand-mark">⛽</div>
+          <div class="brand-text">
+            <div class="t1">Full Fuel</div>
+            <div class="t2">บันทึกการเติมน้ำมัน</div>
+          </div>
+        </div>
+        <button type="button" class="sidebar-cta" onclick="openView('log')">
+          <i class="fas fa-plus"></i> เติมน้ำมันด่วน
+        </button>
+        <nav class="sidebar-nav">
+          <button type="button" class="sidebar-btn active" data-nav="home" onclick="openView('home')">
+            <i class="fas fa-home"></i><span>ภาพรวม</span>
+          </button>
+          <button type="button" class="sidebar-btn" data-nav="trip" onclick="openView('trip')">
+            <i class="fas fa-route"></i><span>ทริป</span>
+          </button>
+          <button type="button" class="sidebar-btn" data-nav="stats" onclick="openView('stats')">
+            <i class="fas fa-chart-bar"></i><span>รายงาน &amp; ประวัติ</span>
+          </button>
+          <button type="button" class="sidebar-btn" data-nav="settings" onclick="openView('settings')">
+            <i class="fas fa-cog"></i><span>ตั้งค่า</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">Full Fuel PWA · รองรับมือถือ &amp; เดสก์ท็อป</div>
+      </aside>
+
       <!-- ============ TOP BAR ============ -->
       <div class="topbar">
         <div class="brand">
@@ -213,349 +242,485 @@
 
           <!-- ============ CONTENT จริง (ซ่อนไว้จนกว่าจะโหลดเสร็จ) ============ -->
           <div id="homeContent" style="display: none">
-            <div class="card" id="gaugeCard">
-              <div class="gauge-wrap">
-                <div id="gaugeSvgHolder"></div>
-                <div class="gauge-value mono" id="gaugeValue">--</div>
-                <div class="gauge-unit">กม./ลิตร เฉลี่ย</div>
-                <div class="gauge-label" id="gaugeCompareLabel">
-                  ยังไม่มีข้อมูลเปรียบเทียบ
-                </div>
-              </div>
-
-              <div
-                class="fuel-tank-divider"
-                id="fuelTankDivider"
-                style="display: none"
-              ></div>
-              <div
-                class="fuel-tank-row"
-                id="fuelTankRow"
-                style="display: none"
-              >
-                <div class="fuel-tank-icon">⛽</div>
-                <div class="fuel-tank-main">
-                  <div class="fuel-tank-top">
-                    <span class="fuel-tank-label"
-                      >น้ำมันคงเหลือ (ก่อนเติมล่าสุด)</span
+            <div class="home-layout">
+              <div class="home-primary">
+                <!-- แถบเลือกเดือนแบบแอปบัญชี (อยู่บนสุดของภาพรวม) -->
+                <div class="month-filter-bar" id="monthFilterBar" style="margin-top: 2px">
+                  <button
+                    type="button"
+                    class="month-nav-btn"
+                    id="monthPrevBtn"
+                    onclick="stepMainMonth(1)"
+                    aria-label="เดือนก่อนหน้า"
+                  >
+                    <i class="fas fa-chevron-left"></i>
+                  </button>
+                  <div class="month-select-wrap">
+                    <i class="fas fa-calendar-alt month-cal-ic"></i>
+                    <select
+                      id="mainMonthFilter"
+                      class="month-select"
+                      onchange="changeMainMonth(this.value)"
                     >
-                    <span class="fuel-tank-pct mono" id="fuelPctText"
-                      >--%</span
-                    >
+                      <!-- รายชื่อเดือนจะถูกสร้างอัตโนมัติ -->
+                    </select>
+                    <i class="fas fa-chevron-down month-chev-ic"></i>
                   </div>
-                  <div class="fuel-tank-bar-bg">
-                    <div
-                      class="fuel-tank-bar-fill"
-                      id="fuelBarFill"
-                      style="width: 0%"
-                    ></div>
+                  <button
+                    type="button"
+                    class="month-nav-btn"
+                    id="monthNextBtn"
+                    onclick="stepMainMonth(-1)"
+                    aria-label="เดือนถัดไป"
+                  >
+                    <i class="fas fa-chevron-right"></i>
+                  </button>
+                </div>
+
+                <!-- Wallet Hero Card: ปัดซ้าย-ขวา (Swipe) เพื่อสลับระหว่าง ค่าน้ำมัน ↔ อัตราสิ้นเปลืองเต็มการ์ด -->
+                <div class="wallet-hero" id="gaugeCard">
+                  <div class="hero-carousel" id="heroCarousel" onscroll="onHeroCarouselScroll()">
+                    <!-- Slide 1: ค่าน้ำมันช่วงนี้ -->
+                    <div class="hero-slide" data-slide="0">
+                      <div class="wallet-hero-top">
+                        <div class="wallet-spend-block">
+                          <div class="wallet-spend-label">
+                            <i class="fas fa-wallet" style="color: var(--accent)"></i>
+                            <span>ค่าน้ำมันช่วงนี้</span>
+                          </div>
+                          <div class="wallet-spend-amount" id="homeCost">--<small> ฿</small></div>
+                          <div class="wallet-compare-badge" id="gaugeCompareLabel">
+                            ยังไม่มีข้อมูลเปรียบเทียบ
+                          </div>
+                        </div>
+                        <div class="hero-slide-icon" aria-hidden="true">
+                          <svg viewBox="0 0 48 48" fill="none">
+                            <rect x="6" y="12" width="36" height="26" rx="7" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.6"/>
+                            <path d="M10 12V10C10 7.79 11.79 6 14 6H33C35.21 6 37 7.79 37 10V12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                            <rect x="29" y="21" width="14" height="9" rx="4.5" fill="var(--surface)" stroke="currentColor" stroke-width="2.4"/>
+                            <circle cx="34.5" cy="25.5" r="1.8" fill="currentColor"/>
+                          </svg>
+                        </div>
+                      </div>
+
+                      <!-- ข้อมูลเสริมด้านล่างของสไลด์ Wallet (เกจบาร์เทียบยอดใช้จ่าย + สถิติการเงิน) -->
+                      <div id="walletBottomWrap">
+                        <div class="fuel-tank-divider"></div>
+                        <div class="fuel-tank-row">
+                          <div class="fuel-tank-icon">💰</div>
+                          <div class="fuel-tank-main">
+                            <div class="fuel-tank-top">
+                              <span class="fuel-tank-label">เทียบค่าน้ำมันกับเดือนก่อน</span>
+                              <span class="fuel-tank-pct mono" id="walletPacePct">--%</span>
+                            </div>
+                            <div class="fuel-tank-bar-bg">
+                              <div class="fuel-tank-bar-fill" id="walletBarFill" style="width: 0%"></div>
+                            </div>
+                            <div class="fuel-tank-bottom">
+                              <span id="walletSpentText">เดือนนี้ -- ฿</span>
+                              <span id="walletPrevText">เดือนก่อน -- ฿</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="metric-strip hero-inner-strip">
+                          <div class="metric-tile">
+                            <div class="k">เฉลี่ย/ครั้ง</div>
+                            <div class="v" id="walletAvgFill">--<small> ฿</small></div>
+                          </div>
+                          <div class="metric-tile">
+                            <div class="k">สูงสุด/ครั้ง</div>
+                            <div class="v" id="walletMaxFill">--<small> ฿</small></div>
+                          </div>
+                          <div class="metric-tile">
+                            <div class="k">เฉลี่ย/กม.</div>
+                            <div class="v" id="homeCostKm">--<small> ฿</small></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Slide 2: อัตราสิ้นเปลือง & ข้อมูลน้ำมัน -->
+                    <div class="hero-slide" data-slide="1">
+                      <div class="wallet-hero-top">
+                        <div class="wallet-spend-block">
+                          <div class="wallet-spend-label">
+                            <i class="fas fa-gas-pump" style="color: var(--good)"></i>
+                            <span id="heroEffLabel">เฉลี่ยทั้งเดือน</span>
+                            <span class="gauge-trend-pill" id="gaugeTrendPill" style="display: none"></span>
+                          </div>
+                          <div class="wallet-spend-amount" id="heroEffValue">--<small> กม./ล.</small></div>
+                          <div class="wallet-compare-badge" id="heroFuelMeta">
+                            เติม -- ล. · -- ฿/ล.
+                          </div>
+                        </div>
+                        <div class="hero-slide-gauge">
+                          <div id="gaugeSvgHolder"></div>
+                          <div class="gauge-value mono" id="gaugeValue">--</div>
+                          <div class="gauge-unit">กม./ลิตร</div>
+                        </div>
+                      </div>
+
+                      <!-- ข้อมูลเสริมด้านล่างของสไลด์อัตราสิ้นเปลือง (ระดับถัง + ระยะทาง/จำนวนครั้ง) -->
+                      <div id="fuelBottomWrap">
+                        <div
+                          class="fuel-tank-divider"
+                          id="fuelTankDivider"
+                          style="display: none"
+                        ></div>
+                        <div
+                          class="fuel-tank-row"
+                          id="fuelTankRow"
+                          style="display: none"
+                        >
+                          <div class="fuel-tank-icon">⛽</div>
+                          <div class="fuel-tank-main">
+                            <div class="fuel-tank-top">
+                              <span class="fuel-tank-label"
+                                >น้ำมันคงเหลือ (ก่อนเติมล่าสุด)</span
+                              >
+                              <span class="fuel-tank-pct mono" id="fuelPctText"
+                                >--%</span
+                              >
+                            </div>
+                            <div class="fuel-tank-bar-bg">
+                              <div
+                                class="fuel-tank-bar-fill"
+                                id="fuelBarFill"
+                                style="width: 0%"
+                              ></div>
+                            </div>
+                            <div class="fuel-tank-bottom">
+                              <span id="fuelLitersText">เหลือ -- ลิตร</span>
+                              <span id="fuelTankSizeText">จากถัง -- ลิตร</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="metric-strip hero-inner-strip">
+                          <div class="metric-tile">
+                            <div class="k">ระยะทางรวม</div>
+                            <div class="v" id="homeDistance">--<small> กม.</small></div>
+                          </div>
+                          <div class="metric-tile">
+                            <div class="k">เติม</div>
+                            <div class="v" id="homeFills">--<small> ครั้ง</small></div>
+                          </div>
+                          <div class="metric-tile">
+                            <div class="k">รวมลิตร</div>
+                            <div class="v" id="fuelTotalLiters">--<small> ล.</small></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div class="fuel-tank-bottom">
-                    <span id="fuelLitersText">เหลือ -- ลิตร</span>
-                    <span id="fuelTankSizeText">จากถัง -- ลิตร</span>
+
+                  <div class="hero-dots" role="tablist" aria-label="สลับมุมมองสรุป">
+                    <button type="button" class="hero-dot active" onclick="goHeroSlide(0)" aria-label="ดูค่าน้ำมัน"></button>
+                    <button type="button" class="hero-dot" onclick="goHeroSlide(1)" aria-label="ดูอัตราสิ้นเปลือง"></button>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- แถบเลือกเดือน — ทำให้เด่นชัด สังเกตง่าย พร้อมปุ่มเลื่อนเดือนซ้าย/ขวา -->
-            <div class="month-filter-bar" id="monthFilterBar">
-              <button
-                type="button"
-                class="month-nav-btn"
-                id="monthPrevBtn"
-                onclick="stepMainMonth(1)"
-                aria-label="เดือนก่อนหน้า"
-              >
-                <i class="fas fa-chevron-left"></i>
-              </button>
-              <div class="month-select-wrap">
-                <i class="fas fa-calendar-alt month-cal-ic"></i>
-                <select
-                  id="mainMonthFilter"
-                  class="month-select"
-                  onchange="changeMainMonth(this.value)"
-                >
-                  <!-- รายชื่อเดือนจะถูกสร้างอัตโนมัติ -->
-                </select>
-                <i class="fas fa-chevron-down month-chev-ic"></i>
-              </div>
-              <button
-                type="button"
-                class="month-nav-btn"
-                id="monthNextBtn"
-                onclick="stepMainMonth(-1)"
-                aria-label="เดือนถัดไป"
-              >
-                <i class="fas fa-chevron-right"></i>
-              </button>
-            </div>
-
-            <div class="stat-grid">
-              <div class="stat-box">
-                <div class="k">ระยะทางรวม</div>
-                <div class="v" id="homeDistance">--<small> กม.</small></div>
-              </div>
-              <div class="stat-box">
-                <div class="k">ค่าน้ำมันรวม</div>
-                <div class="v" id="homeCost">--<small> ฿</small></div>
-              </div>
-              <div class="stat-box">
-                <div class="k">เติมทั้งหมด</div>
-                <div class="v" id="homeFills">--<small> ครั้ง</small></div>
-              </div>
-              <div class="stat-box">
-                <div class="k">บาท/กม.</div>
-                <div class="v" id="homeCostKm">--<small> ฿</small></div>
-              </div>
-            </div>
-
-            <div style="height: 14px"></div>
-
-            <!-- กราฟแนวโน้ม: แสดงทุกรายการเติมน้ำมันของเดือนที่เลือกด้านบน -->
-            <div class="home-chart-card" id="homeChartCard">
-              <div class="home-chart-head">
-                <span class="htitle" id="homeChartTitle">แนวโน้มรายเดือน</span>
-                <span class="hsub" id="homeChartSub"
-                  >ค่าน้ำมัน &amp; กม./ลิตร</span
-                >
-              </div>
-              <canvas id="homeTrendChart" height="150"></canvas>
-              <div
-                class="empty-state"
-                id="homeChartEmpty"
-                style="display: none; padding: 20px 0"
-              >
-                <div class="em-ic">📊</div>
-                <div class="em-t">ไม่มีข้อมูลเดือนนี้</div>
-              </div>
-              <div class="home-chart-legend" id="homeChartLegend">
-                <span
-                  ><i style="background: var(--accent)"></i>ค่าน้ำมัน (฿)</span
-                >
-                <span
-                  ><i
-                    id="homeChartLegendLineDot"
-                    style="background: var(--good)"
-                  ></i
-                  >กม./ลิตร</span
-                >
-              </div>
-            </div>
-
-            <div class="section-title" style="margin-top: 18px">
-              <div>
-                ราคาน้ำมันวันนี้
-                <br />
-                <span
-                  id="oilRemark2"
-                  style="
-                    font-size: 9px;
-                    font-weight: normal;
-                    color: var(--text-dim);
-                  "
-                ></span>
-              </div>
-              <span
-                class="link"
-                id="oilDateLabel"
-                onclick="refreshOilPrices(true)"
-                >อัปเดต...</span
-              >
-            </div>
-            <div class="card" style="padding: 14px">
-              <div class="price-ticker" id="priceTicker">
-                <div class="price-pill">
-                  <div
-                    class="skeleton"
-                    style="width: 60px; height: 12px"
-                  ></div>
-                  <div
-                    class="skeleton"
-                    style="width: 40px; height: 16px; margin-top: 6px"
-                  ></div>
+              <div class="home-secondary">
+                <div class="section-title home-oil-title" style="margin-top: 16px">
+                  <div>
+                    ราคาน้ำมันวันนี้
+                    <br />
+                    <span
+                      id="oilRemark2"
+                      style="
+                        font-size: 9px;
+                        font-weight: normal;
+                        color: var(--text-dim);
+                      "
+                    ></span>
+                  </div>
+                  <span
+                    class="link"
+                    id="oilDateLabel"
+                    onclick="refreshOilPrices(true)"
+                    >อัปเดต...</span
+                  >
                 </div>
-              </div>
-            </div>
+                <div class="card home-oil-card" style="padding: 12px">
+                  <div class="price-ticker" id="priceTicker">
+                    <div class="price-pill">
+                      <div
+                        class="skeleton"
+                        style="width: 60px; height: 12px"
+                      ></div>
+                      <div
+                        class="skeleton"
+                        style="width: 40px; height: 16px; margin-top: 6px"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
 
-            <div class="section-title">
-              รายการเติมน้ำมัน
-              <span class="link" onclick="openView('stats')">ดูทั้งหมด</span>
-            </div>
-            <div class="card" id="recentLogsCard">
-              <div class="empty-state">
-                <div class="em-ic">🛢️</div>
-                <div class="em-t">ยังไม่มีข้อมูล</div>
-                <div class="em-s">
-                  กดปุ่ม + ด้านล่างเพื่อบันทึกการเติมน้ำมันครั้งแรก
+                <!-- กราฟแนวโน้มรายเดือน (3 มุมมอง: ค่าใช้จ่าย / กม./ลิตร / ระยะทาง & ลิตร) -->
+                <div class="home-chart-card" id="homeChartCard" style="margin-top: 14px">
+                  <div class="home-chart-head">
+                    <span class="htitle" id="homeChartTitle">แนวโน้มรายเดือน</span>
+                    <span class="hsub" id="homeChartSub">แตะกราฟเพื่อดูรายละเอียด</span>
+                  </div>
+
+                  <div class="segmented chart-mode-tabs" id="homeChartTabs">
+                    <button type="button" class="active" data-mode="cost" onclick="setHomeChartMode('cost')">ค่าใช้จ่าย</button>
+                    <button type="button" data-mode="kml" onclick="setHomeChartMode('kml')">กม./ลิตร</button>
+                    <button type="button" data-mode="dist" onclick="setHomeChartMode('dist')">ระยะ &amp; ลิตร</button>
+                  </div>
+
+                  <div class="chart-insights" id="homeChartInsights"></div>
+
+                  <canvas id="homeTrendChart" height="175"></canvas>
+                  <div
+                    class="empty-state"
+                    id="homeChartEmpty"
+                    style="display: none; padding: 20px 0"
+                  >
+                    <div class="em-ic">📊</div>
+                    <div class="em-t">ไม่มีข้อมูลเดือนนี้</div>
+                  </div>
+                  <div class="home-chart-legend" id="homeChartLegend"></div>
+                </div>
+
+                <!-- Transaction Ledger: รายการเติมน้ำมันล่าสุดอยู่ล่างสุด -->
+                <div class="section-title home-logs-title" style="margin-top: 16px">
+                  <span>รายการล่าสุด</span>
+                  <span class="link" onclick="openView('stats')">ดูทั้งหมด</span>
+                </div>
+                <div class="card ledger-card" id="recentLogsCard">
+                  <div class="empty-state">
+                    <div class="em-ic">🛢️</div>
+                    <div class="em-t">ยังไม่มีข้อมูล</div>
+                    <div class="em-s">
+                      กดปุ่ม + ด้านล่างเพื่อบันทึกการเติมน้ำมันครั้งแรก
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ============ ADD LOG VIEW ============ -->
+        <!-- ============ ADD LOG VIEW (Expense-Tracker Amount-First Sheet) ============ -->
         <section class="view" data-view="log" id="view-log">
-          <div class="section-title" style="margin-top: 6px" id="logViewTitle">
-            บันทึกการเติมน้ำมัน
+          <div class="log-sheet-header">
+            <div class="section-title" id="logViewTitle">
+              บันทึกการเติมน้ำมัน
+            </div>
+            <button type="button" class="icon-btn" onclick="cancelLogForm()" aria-label="ปิด">✕</button>
           </div>
 
-          <div class="card">
-            <div class="field">
-              <label>รถ</label>
-              <select
-                class="input"
-                id="logCarSelect"
-                onchange="onLogCarChange()"
-              ></select>
-            </div>
-
-            <div class="field">
-              <label>วันที่</label>
-              <input class="input" type="date" id="logDate" />
-            </div>
-
-            <div class="field">
-              <label>ชนิดน้ำมัน (ราคาอ้างอิงบางจาก)</label>
-              <select
-                class="input"
-                id="logFuelType"
-                onchange="onFuelTypeChange()"
-              ></select>
-            </div>
-
-            <div class="field">
-              <label>ราคาต่อลิตร (แก้ไขได้หากราคาปั๊มต่างจากราคากลาง)</label>
-              <div class="input-group">
-                <input
-                  class="input mono-input"
-                  type="number"
-                  step="0.01"
-                  id="logPricePerLiter"
-                  oninput="onPriceManualEdit()"
-                />
-                <span class="suffix">฿/ล.</span>
+          <!-- 1) Essential Quick-Entry Card: Amount + Odometer (fits 1 screen, zero scroll) -->
+          <div class="expense-amount-hero">
+            <div class="expense-amount-head">
+              <span style="font-size: 12px; font-weight: 700; color: var(--text-muted)">กรอกยอดเงิน &amp; เลขไมล์</span>
+              <div class="segmented">
+                <button
+                  type="button"
+                  class="active"
+                  id="modeMoneyBtn"
+                  onclick="setFillMode('money')"
+                >
+                  เงิน ฿
+                </button>
+                <button
+                  type="button"
+                  id="modeLiterBtn"
+                  onclick="setFillMode('liter')"
+                >
+                  ลิตร
+                </button>
               </div>
             </div>
 
-            <div class="segmented" style="margin-bottom: 14px">
-              <button
-                type="button"
-                class="active"
-                id="modeMoneyBtn"
-                onclick="setFillMode('money')"
-              >
-                กรอกจำนวนเงิน
-              </button>
-              <button
-                type="button"
-                id="modeLiterBtn"
-                onclick="setFillMode('liter')"
-              >
-                กรอกจำนวนลิตร
-              </button>
+            <div class="quick-chips" id="logAmountChips">
+              <button type="button" class="quick-chip mono-chip" data-amt="300" onclick="setQuickFuelAmount(300)">300 ฿</button>
+              <button type="button" class="quick-chip mono-chip" data-amt="500" onclick="setQuickFuelAmount(500)">500 ฿</button>
+              <button type="button" class="quick-chip mono-chip" data-amt="800" onclick="setQuickFuelAmount(800)">800 ฿</button>
+              <button type="button" class="quick-chip mono-chip" data-amt="1000" onclick="setQuickFuelAmount(1000)">1,000 ฿</button>
+              <button type="button" class="quick-chip mono-chip" data-amt="1500" onclick="setQuickFuelAmount(1500)">1,500 ฿</button>
             </div>
 
-            <div class="row2">
-              <div class="field">
+            <div class="expense-amount-inputs">
+              <div class="field" style="margin-bottom: 0">
                 <label>จำนวนเงิน</label>
                 <div class="input-group">
                   <input
-                    class="input mono-input"
+                    class="input mono-input expense-big-input"
                     type="number"
+                    inputmode="decimal"
                     step="1"
+                    placeholder="0"
                     id="logTotalCost"
-                    oninput="calcFromMoney()"
+                    oninput="calcFromMoney(); syncQuickLogChips();"
                   />
                   <span class="suffix">฿</span>
                 </div>
               </div>
-              <div class="field">
+              <div class="field" style="margin-bottom: 0">
                 <label>จำนวนลิตร</label>
                 <div class="input-group">
                   <input
                     class="input mono-input"
                     type="number"
+                    inputmode="decimal"
                     step="0.01"
+                    placeholder="0.00"
                     id="logLiters"
-                    oninput="calcFromLiters()"
+                    oninput="calcFromLiters(); syncQuickLogChips();"
                   />
                   <span class="suffix">ล.</span>
                 </div>
               </div>
             </div>
 
-            <div class="field">
-              <label>เลขไมล์ปัจจุบัน (odometer)</label>
+            <div class="field" style="margin: 12px 0 0">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 5px">
+                <label style="margin: 0">เลขไมล์ปัจจุบัน (Odometer)</label>
+                <span class="hint" id="prevOdoHint" style="margin: 0; font-size: 11px">ครั้งก่อน: --</span>
+              </div>
               <div class="input-group">
                 <input
                   class="input mono-input"
                   type="number"
+                  inputmode="numeric"
                   step="1"
+                  placeholder="กรอกเลขไมล์"
                   id="logOdometer"
                 />
                 <span class="suffix">กม.</span>
               </div>
-              <div class="hint" id="prevOdoHint">ครั้งก่อน: --</div>
             </div>
+          </div>
 
-            <div class="toggle-row" style="margin-bottom: 14px">
-              <div>
-                <div class="tl">เติมเต็มถัง</div>
-                <div class="ts">ใช้คำนวณอัตราสิ้นเปลืองอย่างแม่นยำ</div>
+          <!-- 2) เติมเต็มถัง & โน้ต (อยู่นอกการ์ดยอดเงิน) -->
+          <div class="expense-group-card" style="margin-bottom: 10px">
+            <div class="expense-group-row">
+              <div class="toggle-row">
+                <div>
+                  <div class="tl">เติมเต็มถัง</div>
+                  <div class="ts">ใช้คำนวณอัตราสิ้นเปลืองอย่างแม่นยำ</div>
+                </div>
+                <label class="switch"
+                  ><input type="checkbox" id="logIsFull" checked /><span
+                    class="slider"
+                  ></span
+                ></label>
               </div>
-              <label class="switch"
-                ><input type="checkbox" id="logIsFull" checked /><span
-                  class="slider"
-                ></span
-              ></label>
             </div>
-
-            <div class="field">
-              <label>โน้ต (ไม่บังคับ)</label>
-              <input
-                class="input"
-                type="text"
-                id="logNote"
-                placeholder="เช่น เดินทางไปต่างจังหวัด"
-              />
+            <div class="expense-group-row">
+              <div class="field" style="margin: 0">
+                <input
+                  class="input"
+                  type="text"
+                  id="logNote"
+                  placeholder="📝 โน้ต / บันทึกช่วยจำ (ไม่บังคับ)"
+                />
+              </div>
             </div>
+          </div>
 
-            <button
-              class="btn btn-primary btn-morph"
-              onclick="submitLog()"
-              id="submitLogBtn"
-            >
-              <span class="btn-spinner" id="submitLogSpinner"></span>
-              <span class="btn-check" id="submitLogCheck">
-                <svg viewBox="0 0 24 24">
-                  <path d="M5 13l4 4L19 7"></path>
-                </svg>
+          <!-- 2) Compact Collapsible Options (Fuel, Price, Date, Car — tap to customize) -->
+          <details class="log-optional-details" id="logMoreDetails">
+            <summary>
+              <span id="logSummaryBadge" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px">
+                ⛽ กำลังโหลดค่าเริ่มต้น...
               </span>
-              <span class="btn-x" id="submitLogX">
-                <svg viewBox="0 0 24 24">
-                  <path d="M6 6l12 12M18 6L6 18"></path>
-                </svg>
-              </span>
-              <span id="submitLogText" class="btn-label-text"
-                >บันทึกการเติมน้ำมัน</span
+              <span style="font-size: 11px; color: var(--accent); flex-shrink: 0">แก้ไข ▾</span>
+            </summary>
+
+            <div class="expense-group-card" style="margin-top: 10px">
+              <div class="expense-group-row">
+                <div class="field">
+                  <label>หมวดน้ำมัน (แตะเลือกเร็ว)</label>
+                  <div class="quick-chips" id="logFuelChips"></div>
+                  <div class="row2">
+                    <select
+                      class="input"
+                      id="logFuelType"
+                      onchange="onFuelTypeChange(); syncQuickLogChips(); updateLogSummaryBadge();"
+                    ></select>
+                    <div class="input-group">
+                      <input
+                        class="input mono-input"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.01"
+                        id="logPricePerLiter"
+                        oninput="onPriceManualEdit(); updateLogSummaryBadge();"
+                      />
+                      <span class="suffix">฿/ล.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="expense-group-row">
+                <div class="quick-chips" id="logDateChips">
+                  <button type="button" class="quick-chip active" data-date-offset="0" onclick="setQuickLogDate(0)">วันนี้</button>
+                  <button type="button" class="quick-chip" data-date-offset="-1" onclick="setQuickLogDate(-1)">เมื่อวาน</button>
+                </div>
+                <div class="row2">
+                  <div class="field">
+                    <label>วันที่</label>
+                    <input class="input" type="date" id="logDate" onchange="syncQuickLogChips(); updateLogSummaryBadge();" />
+                  </div>
+                  <div class="field">
+                    <label>รถ</label>
+                    <select
+                      class="input"
+                      id="logCarSelect"
+                      onchange="onLogCarChange(); updateLogSummaryBadge();"
+                    ></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="log-sticky-footer">
+            <div class="log-sticky-row">
+              <button
+                type="button"
+                class="btn btn-outline log-del-btn"
+                style="display: none"
+                id="deleteLogBtn"
+                onclick="deleteLog(STATE.editingLogId)"
+                title="ลบรายการนี้"
+                aria-label="ลบรายการนี้"
               >
-            </button>
-            <button
-              class="btn btn-outline"
-              style="margin-top: 10px"
-              onclick="cancelLogForm()"
-            >
-              ยกเลิก
-            </button>
-            <button
-              class="btn btn-danger"
-              style="margin-top: 10px; display: none"
-              id="deleteLogBtn"
-              onclick="deleteLog(STATE.editingLogId)"
-            >
-              ลบรายการนี้
-            </button>
+                <i class="fas fa-trash-alt"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline"
+                style="width: auto; padding: 13px 16px"
+                onclick="cancelLogForm()"
+              >
+                ยกเลิก
+              </button>
+              <button
+                class="btn btn-primary btn-morph"
+                onclick="submitLog()"
+                id="submitLogBtn"
+              >
+                <span class="btn-spinner" id="submitLogSpinner"></span>
+                <span class="btn-check" id="submitLogCheck">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M5 13l4 4L19 7"></path>
+                  </svg>
+                </span>
+                <span class="btn-x" id="submitLogX">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                  </svg>
+                </span>
+                <span id="submitLogText" class="btn-label-text"
+                  >บันทึกการเติมน้ำมัน</span
+                >
+              </button>
+            </div>
           </div>
         </section>
 
@@ -565,60 +730,132 @@
           <div id="tripDetailPanel" style="display: none"></div>
         </section>
 
-        <!-- ============ STATS VIEW ============ -->
+        <!-- ============ STATS / REPORT VIEW (Full Filterable Report) ============ -->
         <section class="view" data-view="stats" id="view-stats">
-          <div class="section-title" style="margin-top: 6px">สรุปผล</div>
-          <div class="segmented">
-            <button
-              type="button"
-              data-period="week"
-              onclick="setStatsPeriod('week')"
-            >
-              รายสัปดาห์
-            </button>
-            <button
-              type="button"
-              data-period="month"
-              class="active"
-              onclick="setStatsPeriod('month')"
-            >
-              รายเดือน
-            </button>
-            <button
-              type="button"
-              data-period="year"
-              onclick="setStatsPeriod('year')"
-            >
-              รายปี
-            </button>
+          <div class="stats-header-row">
+            <div class="section-title">รายงาน &amp; สถิติ</div>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <button type="button" class="jump-history-btn" id="resetReportFiltersBtn" style="display: none; color: var(--bad)" onclick="resetReportFilters()">
+                <i class="fas fa-times"></i><span>ล้างตัวกรอง</span>
+              </button>
+              <button type="button" class="jump-history-btn" onclick="document.getElementById('allLogsSection').scrollIntoView({behavior:'smooth'})">
+                <i class="fas fa-history"></i><span>ดูประวัติ ↓</span>
+              </button>
+            </div>
           </div>
 
-          <div class="card" style="margin-top: 14px">
-            <div class="stat-grid">
-              <div class="stat-box">
-                <div class="k">ระยะทางรวม</div>
-                <div class="v" id="statDistance">--<small> กม.</small></div>
+          <!-- Unified Report Filter Bar (กรองทั้ง KPI, สัดส่วนน้ำมัน, กราฟ และประวัติ) -->
+          <div class="card report-filter-card">
+            <div class="report-filter-grid">
+              <div class="log-search-wrap">
+                <i class="fas fa-search log-search-ic"></i>
+                <input
+                  type="text"
+                  id="logSearchInput"
+                  class="log-search-input"
+                  placeholder="ค้นหา ชนิดน้ำมัน, โน้ต, ยอดเงิน..."
+                  oninput="onLogSearchInput(this.value)"
+                />
               </div>
-              <div class="stat-box">
-                <div class="k">ค่าน้ำมันรวม</div>
-                <div class="v" id="statCost">--<small> ฿</small></div>
+              <div class="log-month-select-wrap">
+                <i class="fas fa-calendar-alt log-month-ic"></i>
+                <select
+                  id="logMonthFilter"
+                  class="log-month-select"
+                  onchange="onLogMonthFilterChange(this.value)"
+                >
+                  <option value="all">ทุกเดือน</option>
+                </select>
+                <i class="fas fa-chevron-down log-month-chev"></i>
               </div>
-              <div class="stat-box">
-                <div class="k">กม./ลิตร เฉลี่ย</div>
-                <div class="v" id="statKml">--</div>
+              <div class="log-month-select-wrap">
+                <i class="fas fa-gas-pump log-month-ic"></i>
+                <select
+                  id="logFuelFilter"
+                  class="log-month-select"
+                  onchange="onLogFuelFilterChange(this.value)"
+                >
+                  <option value="all">น้ำมันทุกชนิด</option>
+                </select>
+                <i class="fas fa-chevron-down log-month-chev"></i>
               </div>
-              <div class="stat-box">
-                <div class="k">บาท/กม. เฉลี่ย</div>
-                <div class="v" id="statCostKm">--<small> ฿</small></div>
+            </div>
+
+            <div class="report-filter-bottom">
+              <div class="quick-chips" id="logFullFilterChips" style="margin: 0">
+                <button type="button" class="quick-chip active" data-full="all" onclick="onLogFullFilterChange('all')">ทั้งหมด</button>
+                <button type="button" class="quick-chip" data-full="full" onclick="onLogFullFilterChange('full')">เฉพาะเต็มถัง</button>
+                <button type="button" class="quick-chip" data-full="partial" onclick="onLogFullFilterChange('partial')">ไม่เต็มถัง</button>
+              </div>
+              <div class="segmented report-period-seg">
+                <button type="button" data-period="week" onclick="setStatsPeriod('week')">สัปดาห์</button>
+                <button type="button" data-period="month" class="active" onclick="setStatsPeriod('month')">เดือน</button>
+                <button type="button" data-period="year" onclick="setStatsPeriod('year')">ปี</button>
               </div>
             </div>
           </div>
 
-          <div class="section-title">ค่าใช้จ่าย</div>
-          <div class="card"><canvas id="costChart" height="180"></canvas></div>
+          <!-- 8-Metric Complete Report KPIs -->
+          <div class="report-kpi-grid">
+            <div class="report-kpi-card highlight">
+              <div class="k">ค่าน้ำมันรวม</div>
+              <div class="v mono" id="statCost">--<small> ฿</small></div>
+              <div class="s" id="statCostSub">--</div>
+            </div>
+            <div class="report-kpi-card">
+              <div class="k">ระยะทางรวม</div>
+              <div class="v mono" id="statDistance">--<small> กม.</small></div>
+              <div class="s" id="statDistSub">--</div>
+            </div>
+            <div class="report-kpi-card">
+              <div class="k">กม./ลิตร เฉลี่ย</div>
+              <div class="v mono" id="statKml">--</div>
+              <div class="s" id="statKmlSub">--</div>
+            </div>
+            <div class="report-kpi-card">
+              <div class="k">บาท/กม. เฉลี่ย</div>
+              <div class="v mono" id="statCostKm">--<small> ฿</small></div>
+              <div class="s">ต้นทุนการวิ่ง</div>
+            </div>
+            <div class="report-kpi-card">
+              <div class="k">ปริมาณน้ำมันรวม</div>
+              <div class="v mono" id="statLiters">--<small> ล.</small></div>
+              <div class="s" id="statLitersSub">--</div>
+            </div>
+            <div class="report-kpi-card">
+              <div class="k">จำนวนครั้งที่เติม</div>
+              <div class="v mono" id="statFills">--<small> ครั้ง</small></div>
+              <div class="s" id="statFillsSub">--</div>
+            </div>
+            <div class="report-kpi-card">
+              <div class="k">ราคาเฉลี่ย/ลิตร</div>
+              <div class="v mono" id="statAvgPrice">--<small> ฿</small></div>
+              <div class="s" id="statPriceRange">--</div>
+            </div>
+            <div class="report-kpi-card">
+              <div class="k">เฉลี่ย/ครั้ง</div>
+              <div class="v mono" id="statAvgFill">--<small> ฿</small></div>
+              <div class="s" id="statMaxFillSub">--</div>
+            </div>
+          </div>
 
-          <div class="section-title">อัตราสิ้นเปลือง (กม./ลิตร)</div>
-          <div class="card"><canvas id="kmlChart" height="180"></canvas></div>
+          <!-- Fuel Type Breakdown -->
+          <div class="section-title">สัดส่วนตามชนิดน้ำมัน</div>
+          <div class="card" id="fuelBreakdownCard">
+            <div class="empty-state" style="padding: 14px 0"><div class="em-t">ไม่มีข้อมูล</div></div>
+          </div>
+
+          <div class="stats-charts-grid">
+            <div class="stats-chart-block">
+              <div class="section-title">ค่าใช้จ่ายตามช่วงเวลา</div>
+              <div class="card"><canvas id="costChart" height="175"></canvas></div>
+            </div>
+
+            <div class="stats-chart-block">
+              <div class="section-title">อัตราสิ้นเปลือง (กม./ลิตร)</div>
+              <div class="card"><canvas id="kmlChart" height="175"></canvas></div>
+            </div>
+          </div>
 
           <div
             class="section-title"
@@ -628,35 +865,12 @@
             ระดับน้ำมันก่อนเติมแต่ละรอบ (ย้อนหลัง)
           </div>
           <div class="card" id="fuelLevelChartCard" style="display: none">
-            <canvas id="fuelLevelChart" height="180"></canvas>
+            <canvas id="fuelLevelChart" height="170"></canvas>
           </div>
 
-          <div class="section-title">
+          <div class="section-title" id="allLogsSection">
             ประวัติการเติม
             <span class="count-badge" id="logFilterCount"></span>
-          </div>
-          <div class="log-filter-bar">
-            <div class="log-search-wrap">
-              <i class="fas fa-search log-search-ic"></i>
-              <input
-                type="text"
-                id="logSearchInput"
-                class="log-search-input"
-                placeholder="ค้นหา ชนิดน้ำมัน, บันทึกช่วยจำ..."
-                oninput="onLogSearchInput(this.value)"
-              />
-            </div>
-            <div class="log-month-select-wrap">
-              <i class="fas fa-calendar-alt log-month-ic"></i>
-              <select
-                id="logMonthFilter"
-                class="log-month-select"
-                onchange="onLogMonthFilterChange(this.value)"
-              >
-                <option value="all">ทุกเดือน</option>
-              </select>
-              <i class="fas fa-chevron-down log-month-chev"></i>
-            </div>
           </div>
           <div class="card" id="allLogsCard"></div>
         </section>
@@ -665,161 +879,206 @@
         <section class="view" data-view="settings" id="view-settings">
           <div class="section-title" style="margin-top: 6px">ตั้งค่า</div>
 
-          <div class="card">
-            <div class="toggle-row">
-              <div>
-                <div class="tl">โหมดมืด</div>
-                <div class="ts">สลับ Dark / Light mode</div>
-              </div>
-              <label class="switch"
-                ><input
-                  type="checkbox"
-                  id="darkModeSwitch"
-                  onchange="setThemeFromSwitch()" /><span class="slider"></span
-              ></label>
-            </div>
-          </div>
-
-          <div class="section-title">ธีมสี</div>
-          <div class="card">
-            <div class="ts" style="margin-bottom: 10px">
-              เลือกโทนสีหลักของแอป
-            </div>
-            <div class="theme-swatch-grid" id="colorThemePicker"></div>
-          </div>
-
-          <div class="section-title">รถของฉัน</div>
-          <div class="card">
-            <div id="settingsCarsList"></div>
-            <div class="add-car-card" onclick="openCarModal()">
-              <div style="font-size: 22px">＋</div>
-              <div>เพิ่มรถคันใหม่</div>
-            </div>
-          </div>
-
-          <div class="section-title">แหล่งเก็บข้อมูล</div>
-          <div class="card">
-            <div class="segmented" id="sourceTabs" style="margin-bottom: 8px">
-              <button type="button" data-src="sheet" onclick="selectSourceTab('sheet')">Google Sheet</button>
-              <button type="button" data-src="firebase" onclick="selectSourceTab('firebase')">Firebase</button>
-            </div>
-            <div class="hint" id="sourceActiveHint" style="margin: 0 0 16px"></div>
-
-            <!-- ---- Panel: Google Sheet ---- -->
-            <div id="panelSheet">
-              <div class="field" style="margin-bottom: 14px">
-                <label>ลิงก์ Google Sheet ของคุณ</label>
-                <input
-                  class="input"
-                  type="text"
-                  id="sheetIdInput"
-                  placeholder="https://docs.google.com/spreadsheets/d/xxxxx/edit"
-                />
-                <div style="margin-top: 6px; font-size: 10px; color: var(--text-muted)">
-                  วางลิงก์ชีต ระบบจะสร้างตารางที่จำเป็นให้อัตโนมัติ
+          <div class="settings-grid">
+            <div>
+              <div class="card">
+                <div class="toggle-row">
+                  <div>
+                    <div class="tl">โหมดมืด</div>
+                    <div class="ts">สลับ Dark / Light mode</div>
+                  </div>
+                  <label class="switch"
+                    ><input
+                      type="checkbox"
+                      id="darkModeSwitch"
+                      onchange="setThemeFromSwitch()" /><span class="slider"></span
+                  ></label>
                 </div>
               </div>
-              <button class="btn btn-outline" id="connectSheetBtn" onclick="handleSheetConnectClick()">
-                เชื่อมต่อ
-              </button>
-              <button class="btn btn-outline" id="useSheetBtn" style="margin-top: 10px; display: none" onclick="activateSource('sheet')">
-                ใช้ Google Sheet เป็นแหล่งข้อมูล
-              </button>
-              <div class="hint" id="apiStatusHint">ยังไม่ได้เชื่อมต่อ Google Sheet</div>
+
+              <div class="section-title">ธีมสี</div>
+              <div class="card">
+                <div class="ts" style="margin-bottom: 10px">
+                  เลือกโทนสีหลักของแอป
+                </div>
+                <div class="theme-swatch-grid" id="colorThemePicker"></div>
+              </div>
             </div>
 
-            <!-- ---- Panel: Firebase Realtime Database ---- -->
-            <div id="panelFirebase" style="display: none">
-              <div class="field" style="margin-bottom: 14px">
-                <label>Database URL</label>
-                <input
-                  class="input"
-                  type="text"
-                  id="fbUrlInput"
-                  placeholder="https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app"
-                  autocomplete="off"
-                  autocapitalize="off"
-                  spellcheck="false"
-                />
-              </div>
-              <div class="field" style="margin-bottom: 14px">
-                <label>Database Secret (ไม่บังคับ)</label>
-                <input
-                  class="input"
-                  type="password"
-                  id="fbAuthInput"
-                  placeholder="เว้นว่างได้ ถ้า Rules อนุญาตให้อ่าน/เขียน"
-                  autocomplete="off"
-                />
-                <div style="margin-top: 6px; font-size: 10px; color: var(--text-muted)">
-                  ข้อมูลทั้งหมดจะเก็บใน Firebase ของคุณเอง ที่ path /fullfuel
+            <div>
+              <div class="section-title" style="margin-top: 0">รถของฉัน</div>
+              <div class="card">
+                <div id="settingsCarsList"></div>
+                <div class="add-car-card" onclick="openCarModal()">
+                  <div style="font-size: 22px">＋</div>
+                  <div>เพิ่มรถคันใหม่</div>
                 </div>
               </div>
-              <button class="btn btn-outline" id="connectFbBtn" onclick="handleFirebaseConnectClick()">
-                เชื่อมต่อ
-              </button>
-              <button class="btn btn-outline" id="useFbBtn" style="margin-top: 10px; display: none" onclick="activateSource('firebase')">
-                ใช้ Firebase เป็นแหล่งข้อมูล
-              </button>
-              <div class="hint" id="fbStatusHint">ยังไม่ได้เชื่อมต่อ Firebase</div>
+            </div>
 
-              <details style="margin-top: 14px">
-                <summary style="cursor: pointer; font-size: 13px; font-weight: 600">วิธีตั้งค่า Firebase</summary>
-                <ol class="ts" style="color: var(--text-muted); font-size: 12.5px; line-height: 1.7; padding-left: 18px; margin: 8px 0 0">
-                  <li>เข้า console.firebase.google.com แล้วสร้างโปรเจกต์</li>
-                  <li>เมนู Build &gt; Realtime Database &gt; Create Database (แนะนำภูมิภาค Singapore)</li>
-                  <li>คัดลอก URL ที่อยู่ด้านบนของหน้า Data มาวางในช่อง Database URL</li>
-                  <li>
-                    แบบปลอดภัย: ตั้ง Rules เป็น <code>{"rules":{".read":false,".write":false}}</code>
-                    แล้วนำ Database Secret (Project settings &gt; Service accounts &gt; Database secrets) มาวางในช่อง Secret
-                  </li>
-                  <li>
-                    แบบง่าย: ไม่ใส่ Secret แต่ต้องเปิด Rules ให้ <code>.read</code> และ <code>.write</code> เป็น true
-                    ซึ่งใครที่รู้ URL ก็อ่าน/เขียนข้อมูลได้
-                  </li>
-                </ol>
-              </details>
-            </div>
-          </div>
+            <div class="settings-col-full">
+              <div class="section-title">แหล่งเก็บข้อมูล</div>
+              <div class="card">
+                <div class="segmented" id="sourceTabs" style="margin-bottom: 8px">
+                  <button type="button" data-src="sheet" onclick="selectSourceTab('sheet')">Google Sheet</button>
+                  <button type="button" data-src="firebase" onclick="selectSourceTab('firebase')">Firebase</button>
+                </div>
+                <div class="hint" id="sourceActiveHint" style="margin: 0 0 16px"></div>
 
-          <div class="section-title">ซิงค์ข้อมูลระหว่างแหล่งเก็บ</div>
-          <div class="card">
-            <div class="ts" style="color: var(--text-muted); font-size: 13px; line-height: 1.6; margin-bottom: 14px">
-              ทำให้อีกแหล่งตรงกับแหล่งที่คุณใช้งานอยู่ตอนนี้ ข้อมูลต้นทางจะไม่ถูกแก้ไขหรือลบ
-              (อยากกลับทิศทาง ให้สลับแหล่งข้อมูลที่ใช้งานด้านบนก่อน)
-            </div>
-            <label style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; cursor: pointer">
-              <input type="checkbox" id="copyMirrorChk" checked style="margin-top: 3px; flex-shrink: 0" />
-              <span style="font-size: 13px; line-height: 1.6">
-                <b>ทำให้ปลายทางตรงกับต้นทางเป๊ะ</b>
-                <span style="display: block; color: var(--text-muted); font-size: 12px">
-                  รายการที่ถูกลบที่ต้นทางจะถูกลบที่ปลายทางด้วย ถ้าไม่ติ๊กจะแค่เพิ่ม/เขียนทับ ไม่ลบอะไรที่ปลายทาง
-                </span>
-              </span>
-            </label>
-            <button class="btn btn-outline" style="font-size: 12px;" id="syncBtn" onclick="syncData()">
-              ซิงค์ข้อมูล
-            </button>
-            <div class="hint" id="copyStatusHint" style="line-height: 1.6">
-              ก่อนคัดลอกจะแสดงสรุปจำนวนที่จะเพิ่ม / เขียนทับ / ลบ ให้ตรวจสอบและกดยืนยันก่อนเสมอ
-            </div>
-          </div>
+                <!-- ---- Panel: Google Sheet ---- -->
+                <div id="panelSheet">
+                  <div class="field" style="margin-bottom: 14px">
+                    <label>ลิงก์ Google Sheet ของคุณ</label>
+                    <input
+                      class="input"
+                      type="text"
+                      id="sheetIdInput"
+                      placeholder="https://docs.google.com/spreadsheets/d/xxxxx/edit"
+                    />
+                    <div style="margin-top: 6px; font-size: 10px; color: var(--text-muted)">
+                      วางลิงก์ชีต ระบบจะสร้างตารางที่จำเป็นให้อัตโนมัติ
+                    </div>
+                  </div>
+                  <button class="btn btn-outline" id="connectSheetBtn" onclick="handleSheetConnectClick()">
+                    เชื่อมต่อ
+                  </button>
+                  <button class="btn btn-outline" id="useSheetBtn" style="margin-top: 10px; display: none" onclick="activateSource('sheet')">
+                    ใช้ Google Sheet เป็นแหล่งข้อมูล
+                  </button>
+                  <div class="hint" id="apiStatusHint">ยังไม่ได้เชื่อมต่อ Google Sheet</div>
+                </div>
 
-          <div class="section-title">เกี่ยวกับ</div>
-          <div class="card">
-            <div style="font-weight: 700; margin-bottom: 4px">
-              Full Fuel v1.6
+                <!-- ---- Panel: Firebase Realtime Database ---- -->
+                <div id="panelFirebase" style="display: none">
+                  <div class="field" style="margin-bottom: 14px">
+                    <label>Database URL</label>
+                    <input
+                      class="input"
+                      type="text"
+                      id="fbUrlInput"
+                      placeholder="https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                  <div class="field" style="margin-bottom: 14px">
+                    <label>Database Secret (ไม่บังคับ)</label>
+                    <input
+                      class="input"
+                      type="password"
+                      id="fbAuthInput"
+                      placeholder="เว้นว่างได้ ถ้า Rules อนุญาตให้อ่าน/เขียน"
+                      autocomplete="off"
+                    />
+                    <div style="margin-top: 6px; font-size: 10px; color: var(--text-muted)">
+                      ข้อมูลทั้งหมดจะเก็บใน Firebase ของคุณเอง ที่ path /fullfuel
+                    </div>
+                  </div>
+                  <button class="btn btn-outline" id="connectFbBtn" onclick="handleFirebaseConnectClick()">
+                    เชื่อมต่อ
+                  </button>
+                  <button class="btn btn-outline" id="useFbBtn" style="margin-top: 10px; display: none" onclick="activateSource('firebase')">
+                    ใช้ Firebase เป็นแหล่งข้อมูล
+                  </button>
+                  <div class="hint" id="fbStatusHint">ยังไม่ได้เชื่อมต่อ Firebase</div>
+
+                  <details style="margin-top: 14px">
+                    <summary style="cursor: pointer; font-size: 13px; font-weight: 600">วิธีตั้งค่า Firebase</summary>
+                    <ol class="ts" style="color: var(--text-muted); font-size: 12.5px; line-height: 1.7; padding-left: 18px; margin: 8px 0 0">
+                      <li>เข้า console.firebase.google.com แล้วสร้างโปรเจกต์</li>
+                      <li>เมนู Build &gt; Realtime Database &gt; Create Database (แนะนำภูมิภาค Singapore)</li>
+                      <li>คัดลอก URL ที่อยู่ด้านบนของหน้า Data มาวางในช่อง Database URL</li>
+                      <li>
+                        แบบปลอดภัย: ตั้ง Rules เป็น <code>{"rules":{".read":false,".write":false}}</code>
+                        แล้วนำ Database Secret (Project settings &gt; Service accounts &gt; Database secrets) มาวางในช่อง Secret
+                      </li>
+                      <li>
+                        แบบง่าย: ไม่ใส่ Secret แต่ต้องเปิด Rules ให้ <code>.read</code> และ <code>.write</code> เป็น true
+                        ซึ่งใครที่รู้ URL ก็อ่าน/เขียนข้อมูลได้
+                      </li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
             </div>
-            <div
-              class="ts"
-              style="
-                color: var(--text-muted);
-                font-size: 13px;
-                line-height: 1.6;
-              "
-            >
-              แอปบันทึกการเติมน้ำมันและคำนวณอัตราสิ้นเปลือง เก็บข้อมูลได้ทั้งใน
-              Google Sheets และ Firebase Realtime Database
+
+            <div>
+              <div class="section-title">ซิงค์ข้อมูลระหว่างแหล่งเก็บ</div>
+              <div class="card">
+                <div class="ts" style="color: var(--text-muted); font-size: 13px; line-height: 1.6; margin-bottom: 14px">
+                  ทำให้อีกแหล่งตรงกับแหล่งที่คุณใช้งานอยู่ตอนนี้ ข้อมูลต้นทางจะไม่ถูกแก้ไขหรือลบ
+                  (อยากกลับทิศทาง ให้สลับแหล่งข้อมูลที่ใช้งานด้านบนก่อน)
+                </div>
+                <label style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; cursor: pointer">
+                  <input type="checkbox" id="copyMirrorChk" checked style="margin-top: 3px; flex-shrink: 0" />
+                  <span style="font-size: 13px; line-height: 1.6">
+                    <b>ทำให้ปลายทางตรงกับต้นทางเป๊ะ</b>
+                    <span style="display: block; color: var(--text-muted); font-size: 12px">
+                      รายการที่ถูกลบที่ต้นทางจะถูกลบที่ปลายทางด้วย ถ้าไม่ติ๊กจะแค่เพิ่ม/เขียนทับ ไม่ลบอะไรที่ปลายทาง
+                    </span>
+                  </span>
+                </label>
+                <button class="btn btn-outline" style="font-size: 12px;" id="syncBtn" onclick="syncData()">
+                  ซิงค์ข้อมูล
+                </button>
+                <div class="hint" id="copyStatusHint" style="line-height: 1.6">
+                  ก่อนคัดลอกจะแสดงสรุปจำนวนที่จะเพิ่ม / เขียนทับ / ลบ ให้ตรวจสอบและกดยืนยันก่อนเสมอ
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-title">แอป &amp; ทางลัดบน Android</div>
+              <div class="card">
+                <div class="ts" style="color: var(--text-muted); font-size: 12.5px; line-height: 1.6">
+                  ติดตั้งผ่าน Chrome (<b>เพิ่มลงหน้าจอหลัก / Install App</b>) แล้วกดค้างที่ไอคอนแอปบนหน้าจอ Android เพื่อเข้าทางลัดทันที:
+                </div>
+                <div class="shortcut-list">
+                  <div class="shortcut-row">
+                    <div class="sc-ic">⛽</div>
+                    <div>
+                      <div class="sc-t">เติมน้ำมันด่วน</div>
+                      <div class="sc-s">เปิดหน้าบันทึกการเติมน้ำมันใน 1 แตะ</div>
+                    </div>
+                  </div>
+                  <div class="shortcut-row">
+                    <div class="sc-ic">🗺️</div>
+                    <div>
+                      <div class="sc-t">ทริปของฉัน</div>
+                      <div class="sc-s">เปิดหน้าทริปและเส้นทางทันที</div>
+                    </div>
+                  </div>
+                  <div class="shortcut-row">
+                    <div class="sc-ic">📊</div>
+                    <div>
+                      <div class="sc-t">สรุปผล &amp; ประวัติ</div>
+                      <div class="sc-s">ดูกราฟและสถิติย้อนหลัง</div>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-outline" style="margin-top: 12px; font-size: 12.5px" onclick="copyKwgtUrl()">
+                  📋 คัดลอก URL ข้อมูลสำหรับ KWGT Widget
+                </button>
+              </div>
+
+              <div class="section-title">เกี่ยวกับ</div>
+              <div class="card">
+                <div style="font-weight: 700; margin-bottom: 4px">
+                  Full Fuel v2.0
+                </div>
+                <div
+                  class="ts"
+                  style="
+                    color: var(--text-muted);
+                    font-size: 13px;
+                    line-height: 1.6;
+                  "
+                >
+                  แอปบันทึกการเติมน้ำมันและคำนวณอัตราสิ้นเปลือง รองรับมือถือ แท็บเล็ต และคอมพิวเตอร์ เก็บข้อมูลได้ทั้งใน
+                  Google Sheets และ Firebase Realtime Database
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -840,11 +1099,28 @@
             data-nav="home"
             onclick="openView('home')"
           >
-            <span class="ic"><i class="fas fa-home ic-home"></i></span>หน้าหลัก
+            <span class="ic">
+              <svg class="nav-svg nav-svg-home" viewBox="0 0 24 24" fill="none">
+                <path class="svg-home-card" d="M5 9.5C5 7.84 6.34 6.5 8 6.5H16C17.66 6.5 19 7.84 19 9.5V11H5V9.5Z" fill="currentColor" fill-opacity="0.28"/>
+                <rect class="svg-home-body" x="3.5" y="9.5" width="17" height="10" rx="3.2" stroke="currentColor" stroke-width="1.9"/>
+                <circle class="svg-home-dot" cx="16.5" cy="14.5" r="1.4" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="nav-lbl">ภาพรวม</span>
           </button>
+
           <button class="nav-btn" data-nav="trip" onclick="openView('trip')">
-            <span class="ic"><i class="fas fa-route ic-car"></i></span>ทริป
+            <span class="ic">
+              <svg class="nav-svg nav-svg-trip" viewBox="0 0 24 24" fill="none">
+                <path class="svg-trip-path" d="M5.5 18.5C5.5 15 9.5 15.5 11.5 13C13.5 10.5 10 8 12.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="22"/>
+                <circle cx="5.5" cy="18.5" r="2" fill="currentColor"/>
+                <path class="svg-trip-pin" d="M16.5 3.5C18.71 3.5 20.5 5.29 20.5 7.5C20.5 10.4 16.5 14 16.5 14C16.5 14 12.5 10.4 12.5 7.5C12.5 5.29 14.29 3.5 16.5 3.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/>
+                <circle class="svg-trip-pin" cx="16.5" cy="7.5" r="1.3" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="nav-lbl">ทริป</span>
           </button>
+
           <div
             class="nav-fab"
             id="navFab"
@@ -853,15 +1129,31 @@
             tabindex="0"
             aria-label="เพิ่มรายการเติมน้ำมัน"
           ></div>
+
           <button class="nav-btn" data-nav="stats" onclick="openView('stats')">
-            <span class="ic"><i class="fas fa-chart-bar ic-stats"></i></span>สรุปผล
+            <span class="ic">
+              <svg class="nav-svg nav-svg-stats" viewBox="0 0 24 24" fill="none">
+                <rect class="svg-bar svg-bar-1" x="4.5" y="12" width="3.6" height="7.5" rx="1.5" fill="currentColor"/>
+                <rect class="svg-bar svg-bar-2" x="10.2" y="5.5" width="3.6" height="14" rx="1.5" fill="currentColor"/>
+                <rect class="svg-bar svg-bar-3" x="15.9" y="9" width="3.6" height="10.5" rx="1.5" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="nav-lbl">รายงาน</span>
           </button>
+
           <button
             class="nav-btn"
             data-nav="settings"
             onclick="openView('settings')"
           >
-            <span class="ic"><i class="fas fa-cog ic-settings"></i></span>ตั้งค่า
+            <span class="ic">
+              <svg class="nav-svg nav-svg-settings" viewBox="0 0 24 24" fill="none">
+                <path d="M4.5 8.5H19.5M4.5 15.5H19.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                <circle class="svg-knob svg-knob-1" cx="9" cy="8.5" r="2.6" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.9"/>
+                <circle class="svg-knob svg-knob-2" cx="15" cy="15.5" r="2.6" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.9"/>
+              </svg>
+            </span>
+            <span class="nav-lbl">ตั้งค่า</span>
           </button>
         </div>
       </div>
@@ -1808,6 +2100,35 @@
           return;
         }
         bootstrap(false);
+        handleLaunchAction();
+      }
+
+      function copyKwgtUrl() {
+        if (!STATE.sheetId) {
+          toast("กรุณาเชื่อมต่อ Google Sheet ก่อนคัดลอกลิงก์สำหรับ KWGT");
+          return;
+        }
+        const url = `${API_URL}?action=getWidgetSummary&sheetId=${encodeURIComponent(STATE.sheetId)}&carId=${encodeURIComponent(STATE.activeCarId || "")}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => toast("คัดลอก URL สำหรับ KWGT แล้ว")).catch(() => prompt("คัดลอก URL นี้ไปใช้ใน KWGT:", url));
+        } else {
+          prompt("คัดลอก URL นี้ไปใช้ใน KWGT:", url);
+        }
+      }
+
+      function handleLaunchAction() {
+        const params = new URLSearchParams(window.location.search);
+        const action = params.get("action");
+        if (!action) return;
+        const map = { fuel: "log", log: "log", trip: "trip", stats: "stats", settings: "settings" };
+        const target = map[action];
+        if (target) {
+          setTimeout(() => openView(target), 80);
+        }
+        params.delete("action");
+        const clean = params.toString();
+        const nextUrl = window.location.pathname + (clean ? "?" + clean : "") + window.location.hash;
+        window.history.replaceState({}, "", nextUrl);
       }
 
       // แหล่งเก็บข้อมูลที่เลือกไว้ตั้งค่าครบพร้อมใช้งานหรือยัง
@@ -2104,6 +2425,7 @@
         const content = document.getElementById("homeContent");
         if (skel) skel.style.display = "none";
         if (content) content.style.display = "block";
+        restoreHeroSlide();
       }
 
       // ถ้ารถที่เคยเลือกไว้ไม่มีในแหล่งข้อมูลนี้ (เช่นเพิ่งสลับแหล่ง) ให้ใช้คันแรกแทน
@@ -2351,21 +2673,26 @@
 
       // ---------------- Navigation ----------------
       function openView(name) {
+        const logView = document.getElementById("view-log");
+        const isLogActive = !!(logView && logView.classList.contains("active"));
         const currentActive = document.querySelector(".view.active");
-        const currentName = currentActive ? currentActive.dataset.view : null;
+        const currentName = isLogActive ? "log" : (currentActive ? currentActive.dataset.view : null);
         if (name === "log" && currentName !== "log") {
           STATE.logPreviousView = currentName || "home";
         }
 
         const applyView = () => {
+          const keepBg = name === "log" ? (STATE.logPreviousView || "home") : null;
+          if (name === "log" && logView) logView.style.animation = "";
           document.querySelectorAll(".view").forEach((v) => {
-            v.classList.toggle("active", v.dataset.view === name);
+            v.classList.toggle("active", v.dataset.view === name || (keepBg && v.dataset.view === keepBg));
             if (v.id === "view-log") v.classList.remove("closing");
           });
+          const navTarget = name === "log" ? (STATE.logPreviousView || "home") : name;
           document
-            .querySelectorAll(".nav-btn")
+            .querySelectorAll(".nav-btn, .sidebar-btn")
             .forEach((b) =>
-              b.classList.toggle("active", b.dataset.nav === name),
+              b.classList.toggle("active", b.dataset.nav === navTarget),
             );
           updateNavPill(); // ไถล pill พื้นหลังไปหาแท็บที่ active ตัวใหม่
           // ออกจากหน้าฟอร์มโดยไม่กดยกเลิก ให้ถือว่ายกเลิกการแก้ไขไปด้วย
@@ -2374,18 +2701,13 @@
           if (name === "stats") renderStats();
           if (name === "trip") renderTripView();
           setLogSheetOpen(name === "log");
-          window.scrollTo(0, 0);
-          logView.scrollTop = 0;
+          if (name !== "log" && !isClosingLog) window.scrollTo(0, 0);
+          if (logView) logView.scrollTop = 0;
         };
 
         // ถ้ากำลังปิด "หน้าบันทึกการเติมน้ำมัน" (ชีทเลื่อนขึ้นมา) ให้เล่น
         // แอนิเมชัน slide ลงก่อน แล้วค่อยสลับหน้าจริง ๆ
-        const logView = document.getElementById("view-log");
-        const isClosingLog =
-          currentName === "log" &&
-          name !== "log" &&
-          logView &&
-          logView.classList.contains("active");
+        const isClosingLog = isLogActive && name !== "log";
 
         // คืนค่าเป็น Promise เสมอ เพื่อให้โค้ดที่เรียกใช้ (เช่น popup บันทึกสำเร็จ)
         // รอให้ชีทนี้ "ปิดเสร็จจริง ๆ" ก่อนค่อยเปิด popup ซ้อน ป้องกันเห็นภาพซ้อนกันแว๊บนึง
@@ -2433,6 +2755,108 @@
         openView(STATE.logPreviousView || "home");
       }
 
+      // ปัดลงจากช่วงบนของ popup (#view-log) เพื่อปิด (สมูท 60fps, ปัดเกิน 35% ของความสูง popup)
+      (function initLogSheetSwipeDismiss() {
+        const sheet = document.getElementById("view-log");
+        const backdrop = document.getElementById("logSheetBackdrop");
+        if (!sheet) return;
+        let startY = 0, curDy = 0, dragging = false, rafId = 0, sheetH = 0;
+
+        const applyFrame = () => {
+          rafId = 0;
+          sheet.style.transform = curDy > 0 ? `translate3d(0, ${curDy}px, 0)` : "";
+          if (backdrop && sheetH > 0) {
+            const ratio = Math.max(0, 1 - curDy / sheetH);
+            backdrop.style.opacity = String(ratio);
+          }
+        };
+
+        const begin = (y, target) => {
+          if (!sheet.classList.contains("active")) return false;
+          if (target && target.closest && target.closest("button, input, select, textarea, a")) return false;
+          const rect = sheet.getBoundingClientRect();
+          if (y - rect.top > 110 || sheet.scrollTop > 4) return false;
+          startY = y;
+          curDy = 0;
+          sheetH = sheet.offsetHeight || 400;
+          dragging = true;
+          sheet.style.animation = "none";
+          sheet.style.transition = "none";
+          sheet.style.willChange = "transform";
+          if (backdrop) backdrop.style.transition = "none";
+          return true;
+        };
+
+        const move = (y) => {
+          if (!dragging) return false;
+          const dy = y - startY;
+          curDy = dy > 0 ? dy : 0;
+          if (!rafId) rafId = requestAnimationFrame(applyFrame);
+          return dy > 0;
+        };
+
+        const finish = () => {
+          if (!dragging) return;
+          dragging = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          const threshold = (sheetH || sheet.offsetHeight || 400) * 0.35;
+          if (curDy > threshold) {
+            const targetY = (sheetH || sheet.offsetHeight || 500) + 40;
+            sheet.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+            sheet.style.transform = `translate3d(0, ${targetY}px, 0)`;
+            if (backdrop) {
+              backdrop.style.transition = "opacity 0.22s ease";
+              backdrop.style.opacity = "0";
+            }
+            setTimeout(() => {
+              sheet.classList.remove("active", "closing");
+              sheet.style.animation = "";
+              sheet.style.transition = "";
+              sheet.style.transform = "";
+              sheet.style.willChange = "";
+              if (backdrop) {
+                backdrop.style.transition = "";
+                backdrop.style.opacity = "";
+              }
+              closeLogSheet();
+            }, 240);
+          } else {
+            sheet.style.transition = "transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)";
+            sheet.style.transform = "translate3d(0, 0, 0)";
+            if (backdrop) {
+              backdrop.style.transition = "opacity 0.22s ease";
+              backdrop.style.opacity = "";
+            }
+            setTimeout(() => {
+              sheet.style.transition = "";
+              sheet.style.transform = "";
+              sheet.style.willChange = "";
+              if (backdrop) backdrop.style.transition = "";
+            }, 270);
+          }
+        };
+
+        sheet.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 1) begin(e.touches[0].clientY, e.target);
+        }, { passive: true });
+        sheet.addEventListener("touchmove", (e) => {
+          if (!dragging || e.touches.length !== 1) return;
+          if (move(e.touches[0].clientY)) e.preventDefault();
+        }, { passive: false });
+        sheet.addEventListener("touchend", finish, { passive: true });
+        sheet.addEventListener("touchcancel", finish, { passive: true });
+
+        sheet.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button === 0) begin(e.clientY, e.target);
+        });
+        window.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "mouse" && dragging) move(e.clientY);
+        });
+        window.addEventListener("pointerup", (e) => {
+          if (e.pointerType === "mouse" && dragging) finish();
+        });
+      })();
+
       // ---------------- Theme ----------------
       function toggleTheme() {
         STATE.theme = STATE.theme === "dark" ? "light" : "dark";
@@ -2451,6 +2875,7 @@
         document.getElementById("darkModeSwitch").checked =
           STATE.theme === "dark";
         localStorage.setItem("ff_theme", STATE.theme);
+        if (STATE.homeTrendChart) renderHomeChart();
         if (STATE.costChart) renderStats();
       }
 
@@ -3413,6 +3838,36 @@
       let swipeOpen = null, swipeDrag = null, swipeSuppress = 0, swipeDragged = false, lpTimer = null, ACTION_TARGET = null;
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       function swipeWrapHtml(kind, id, title, inner, cls) {
+        if (kind === "log") {
+          return `<div class="swipe-wrap swipe-gm ${cls || ""}" data-kind="log" data-id="${escapeHtml(String(id))}" data-title="${escapeHtml(title || "")}">
+            <div class="gm-bg gm-edit">
+              <div class="gm-ic">
+                <svg class="gm-pen-svg" viewBox="0 0 24 24" fill="none">
+                  <path class="gm-pen-line" d="M4 20H14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="12"/>
+                  <g class="gm-pen-body">
+                    <path d="M14.5 4.5L19.5 9.5L9.5 19.5H4.5V14.5L14.5 4.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M12.5 6.5L17.5 11.5" stroke="currentColor" stroke-width="1.8"/>
+                  </g>
+                </svg>
+              </div>
+              <span class="gm-lbl">แก้ไข</span>
+            </div>
+            <div class="gm-bg gm-del">
+              <span class="gm-lbl">ลบ</span>
+              <div class="gm-ic">
+                <svg class="gm-trash-svg" viewBox="0 0 24 24" fill="none">
+                  <g class="gm-trash-lid">
+                    <path d="M4 7H20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M9.5 7V4.8C9.5 4.36 9.86 4 10.3 4H13.7C14.14 4 14.5 4.36 14.5 4.8V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                  <path d="M6.5 7.5L7.4 18.4C7.48 19.3 8.23 20 9.14 20H14.86C15.77 20 16.52 19.3 16.6 18.4L17.5 7.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M10 11V16.5M14 11V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="swipe-body">${inner}</div>
+          </div>`;
+        }
         return `<div class="swipe-wrap ${cls || ""}" data-kind="${kind}" data-id="${escapeHtml(String(id))}" data-title="${escapeHtml(title || "")}">
           <div class="swipe-actions">
               <button type="button" class="swipe-btn edit" data-act="edit"><i class="fas fa-pen"></i><span>แก้ไข</span></button>
@@ -3473,7 +3928,8 @@
         if (swipeOpen && (!body || body.parentElement !== swipeOpen) && !e.target.closest(".swipe-btn")) closeSwipe(swipeOpen);
         if (!body || (e.pointerType === "mouse" && e.button !== 0)) return;
         const wrap = body.parentElement;
-        swipeDrag = { wrap, body, x0: e.clientX, y0: e.clientY, base: wrap.classList.contains("is-open") ? -SWIPE_W : 0, mode: null, cur: 0 };
+        const isGm = wrap.classList.contains("swipe-gm");
+        swipeDrag = { wrap, body, isGm, x0: e.clientX, y0: e.clientY, base: (!isGm && wrap.classList.contains("is-open")) ? -SWIPE_W : 0, mode: null, cur: 0, ready: false };
         clearTimeout(lpTimer);
         if (!e.target.closest("button, a, input, select, textarea")) {
           lpTimer = setTimeout(() => {
@@ -3498,6 +3954,22 @@
           if (d.mode === "x") { d.wrap.classList.add("dragging"); if (swipeOpen && swipeOpen !== d.wrap) closeSwipe(swipeOpen); }
         }
         if (d.mode !== "x") return;
+        if (d.isGm) {
+          const maxPull = Math.min(140, (d.wrap.offsetWidth || 320) * 0.42);
+          const trig = Math.min(84, (d.wrap.offsetWidth || 320) * 0.25);
+          d.cur = Math.max(-maxPull, Math.min(maxPull, d.base + dx));
+          d.wrap.classList.toggle("gm-dir-edit", d.cur > 4);
+          d.wrap.classList.toggle("gm-dir-del", d.cur < -4);
+          const nowReady = Math.abs(d.cur) >= trig;
+          if (nowReady !== d.ready) {
+            d.ready = nowReady;
+            d.wrap.classList.toggle("gm-ready", nowReady);
+            if (nowReady && navigator.vibrate) navigator.vibrate(12);
+          }
+          d.body.style.transition = "none";
+          d.body.style.transform = `translate3d(${d.cur}px, 0, 0)`;
+          return;
+        }
         d.cur = Math.max(-SWIPE_W - 24, Math.min(0, d.base + dx));
         d.body.style.transition = "none";
         d.body.style.transform = `translateX(${d.cur}px)`;
@@ -3509,26 +3981,53 @@
         if (!d || d.mode !== "x") return;
         swipeDragged = true; // click ที่ตามหลังการลาก (เมาส์) ต้องไม่ถือเป็นการแตะ
         d.wrap.classList.remove("dragging");
+        if (d.isGm) {
+          const act = d.ready ? (d.cur > 0 ? "edit" : "del") : null;
+          d.wrap.classList.remove("gm-dir-edit", "gm-dir-del", "gm-ready");
+          d.body.style.transition = "transform .22s cubic-bezier(0.22, 1, 0.36, 1)";
+          d.body.style.transform = "";
+          if (act) {
+            setTimeout(() => swipeDispatch(d.wrap.dataset.kind, d.wrap.dataset.id, act), 110);
+          }
+          return;
+        }
         if (d.cur < -SWIPE_W / 2) openSwipe(d.wrap); else closeSwipe(d.wrap);
       };
       document.addEventListener("pointerup", endSwipe);
       document.addEventListener("pointercancel", endSwipe);
       // แตะปุ่ม แก้ไข/ลบ: ทำงานตอน "ยกนิ้ว" ทันที ไม่รอ click และไม่สนว่าการ์ดเลื่อนเปิดเสร็จหรือยัง
-      let tapStart = null;
+      let tapStart = null, lastSwipeActAt = 0;
       document.addEventListener("pointerdown", (e) => { tapStart = { x: e.clientX, y: e.clientY }; }, true);
       document.addEventListener("pointerup", (e) => {
         const w = swipeOpen;
         if (!w || !tapStart) return;
-        if (Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 10) return; // เป็นการลาก ไม่ใช่การแตะ
+        const dist = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+        tapStart = null;
+        if (dist > 22) return; // เป็นการลาก ไม่ใช่การแตะ
+        const btn = e.target.closest && e.target.closest(".swipe-btn");
+        if (btn && btn.closest(".swipe-wrap") === w) {
+          e.preventDefault();
+          lastSwipeActAt = Date.now();
+          swipeActW(w, btn.dataset.act);
+          return;
+        }
         const r = w.querySelector(".swipe-actions").getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-        tapStart = null;
         e.preventDefault();
+        lastSwipeActAt = Date.now();
         swipeActW(w, e.clientX < r.left + r.width / 2 ? "edit" : "del");
       }, true);
       document.addEventListener("click", (e) => {
         const btn = e.target.closest && e.target.closest(".swipe-btn");
-        if (btn) { if (e.detail === 0) swipeActW(btn.closest(".swipe-wrap"), btn.dataset.act); return; } // กดด้วยคีย์บอร์ด
+        if (btn) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (Date.now() - lastSwipeActAt > 350) {
+            lastSwipeActAt = Date.now();
+            swipeActW(btn.closest(".swipe-wrap"), btn.dataset.act);
+          }
+          return;
+        }
         const b = e.target.closest && e.target.closest(".swipe-body");
         if (!b) return;
         if (swipeDragged || Date.now() < swipeSuppress) { swipeDragged = false; e.stopPropagation(); e.preventDefault(); return; }
@@ -4683,8 +5182,12 @@
         // รีเซ็ตปุ่มบันทึกให้กลับมาเป็นปุ่มปกติทุกครั้งที่เปิดหน้านี้ขึ้นมาใหม่
         // (ค้างเป็นเครื่องหมายถูกไว้ตอนปิดหน้าไปแล้วเท่านั้น)
         const submitBtn = document.getElementById("submitLogBtn");
-        if (submitBtn)
+        if (submitBtn) {
+          submitBtn.style.transition = "none";
           submitBtn.classList.remove("is-loading", "is-success", "is-error");
+          void submitBtn.offsetWidth;
+          submitBtn.style.transition = "";
+        }
 
         if (!STATE.cars.length) {
           toast("กรุณาเพิ่มรถก่อนบันทึกการเติมน้ำมัน");
@@ -4704,6 +5207,101 @@
           document.getElementById("deleteLogBtn").style.display = "none";
           onLogCarChange();
         }
+        renderQuickFuelChips();
+        syncQuickLogChips();
+      }
+
+      function setQuickLogDate(offsetDays) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const el = document.getElementById("logDate");
+        if (el) el.value = iso;
+        syncQuickLogChips();
+      }
+
+      function setQuickFuelAmount(amount) {
+        setFillMode("money");
+        const el = document.getElementById("logTotalCost");
+        if (el) {
+          el.value = amount;
+          calcFromMoney();
+        }
+        syncQuickLogChips();
+      }
+
+      function addQuickOdometer(delta) {
+        const odoEl = document.getElementById("logOdometer");
+        if (!odoEl) return;
+        const cur = Number(odoEl.value) || 0;
+        let base = cur;
+        if (!base) {
+          const carId = document.getElementById("logCarSelect")?.value || STATE.activeCarId;
+          const prevLogs = STATE.logs.filter((l) => String(l.carId) === String(carId));
+          const latest = prevLogs[prevLogs.length - 1];
+          base = latest ? Number(latest.odometer) || 0 : 0;
+        }
+        odoEl.value = Math.round(base + delta);
+        odoEl.focus();
+      }
+
+      function renderQuickFuelChips() {
+        const sel = document.getElementById("logFuelType");
+        const box = document.getElementById("logFuelChips");
+        if (!sel || !box) return;
+        const opts = [...sel.options].filter((o) => o.value);
+        box.innerHTML = opts
+          .map((o) => {
+            const label = o.textContent.split(" (")[0];
+            return `<button type="button" class="quick-chip" data-fuel="${escapeHtml(o.value)}" onclick="selectQuickFuel(this.dataset.fuel)">${escapeHtml(label)}</button>`;
+          })
+          .join("");
+      }
+
+      function selectQuickFuel(fuelVal) {
+        const sel = document.getElementById("logFuelType");
+        if (!sel) return;
+        sel.value = fuelVal;
+        onFuelTypeChange();
+        syncQuickLogChips();
+      }
+
+      function syncQuickLogChips() {
+        const dateVal = document.getElementById("logDate")?.value || "";
+        const today = new Date();
+        const yest = new Date();
+        yest.setDate(today.getDate() - 1);
+        const toIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        document.querySelectorAll("#logDateChips .quick-chip").forEach((btn) => {
+          const off = Number(btn.dataset.dateOffset);
+          const target = off === 0 ? toIso(today) : toIso(yest);
+          btn.classList.toggle("active", dateVal === target);
+        });
+        const fuelVal = document.getElementById("logFuelType")?.value || "";
+        document.querySelectorAll("#logFuelChips .quick-chip").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.fuel === fuelVal);
+        });
+        const costVal = Number(document.getElementById("logTotalCost")?.value || 0);
+        document.querySelectorAll("#logAmountChips .quick-chip").forEach((btn) => {
+          btn.classList.toggle("active", costVal > 0 && Number(btn.dataset.amt) === costVal);
+        });
+        updateLogSummaryBadge();
+      }
+
+      function updateLogSummaryBadge() {
+        const badge = document.getElementById("logSummaryBadge");
+        if (!badge) return;
+        const fuelSel = document.getElementById("logFuelType");
+        const fuelText = fuelSel && fuelSel.selectedIndex >= 0
+          ? fuelSel.options[fuelSel.selectedIndex].textContent.split(" (")[0]
+          : "น้ำมัน";
+        const price = document.getElementById("logPricePerLiter")?.value;
+        const dateVal = document.getElementById("logDate")?.value || "";
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const dateLabel = dateVal === todayIso ? "วันนี้" : dateVal;
+        const carSel = document.getElementById("logCarSelect");
+        const carText = carSel && carSel.selectedIndex >= 0 ? carSel.options[carSel.selectedIndex].textContent : "";
+        badge.textContent = `⛽ ${fuelText}${price ? ` (${price}฿)` : ""} · ${dateLabel}${carText ? ` · ${carText}` : ""}`;
       }
 
       // เติมข้อมูลเดิมของรายการที่กำลังแก้ไขลงในฟอร์ม
@@ -5067,14 +5665,101 @@
       function setStatsPeriod(p) {
         STATE.statsPeriod = p;
         document
-          .querySelectorAll("#view-stats .segmented button")
+          .querySelectorAll("#view-stats .report-period-seg button")
           .forEach((b) => b.classList.toggle("active", b.dataset.period === p));
         renderStats();
       }
 
+      function populateLogFuelFilter() {
+        const sel = document.getElementById("logFuelFilter");
+        if (!sel) return;
+        const cur = STATE.logFuelFilterVal || "all";
+        const types = [...new Set(STATE.logs.map((l) => l.fuelType).filter(Boolean))];
+        sel.innerHTML =
+          '<option value="all">น้ำมันทุกชนิด</option>' +
+          types.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        sel.value = types.includes(cur) ? cur : "all";
+        STATE.logFuelFilterVal = sel.value;
+      }
+
+      function updateResetFilterBtn() {
+        const btn = document.getElementById("resetReportFiltersBtn");
+        if (!btn) return;
+        const hasFilter =
+          (STATE.logSearchQuery || "").trim() !== "" ||
+          (STATE.logMonthFilterVal && STATE.logMonthFilterVal !== "all") ||
+          (STATE.logFuelFilterVal && STATE.logFuelFilterVal !== "all") ||
+          (STATE.logFullFilterVal && STATE.logFullFilterVal !== "all");
+        btn.style.display = hasFilter ? "inline-flex" : "none";
+      }
+
+      function resetReportFilters() {
+        STATE.logSearchQuery = "";
+        STATE.logMonthFilterVal = "all";
+        STATE.logFuelFilterVal = "all";
+        STATE.logFullFilterVal = "all";
+        STATE.logPage = 1;
+        const s = document.getElementById("logSearchInput");
+        const m = document.getElementById("logMonthFilter");
+        const f = document.getElementById("logFuelFilter");
+        if (s) s.value = "";
+        if (m) m.value = "all";
+        if (f) f.value = "all";
+        document.querySelectorAll("#logFullFilterChips .quick-chip").forEach((b) => {
+          b.classList.toggle("active", b.dataset.full === "all");
+        });
+        renderStats();
+      }
+
+      function renderFuelBreakdown(logs, totalCost) {
+        const card = document.getElementById("fuelBreakdownCard");
+        if (!card) return;
+        if (!logs.length) {
+          card.innerHTML = '<div class="empty-state" style="padding:14px 0"><div class="em-t">ไม่มีข้อมูลตามตัวกรอง</div></div>';
+          return;
+        }
+        const byFuel = {};
+        logs.forEach((l) => {
+          const name = l.fuelType || "ไม่ระบุ";
+          if (!byFuel[name]) byFuel[name] = { name, cost: 0, liters: 0, count: 0 };
+          byFuel[name].cost += Number(l.totalCost) || 0;
+          byFuel[name].liters += Number(l.liters) || 0;
+          byFuel[name].count++;
+        });
+        const list = Object.values(byFuel).sort((a, b) => b.cost - a.cost);
+        card.innerHTML = `<div class="fuel-bd-list">${list
+          .map((item) => {
+            const pct = totalCost > 0 ? Math.round((item.cost / totalCost) * 100) : 0;
+            const isActive = STATE.logFuelFilterVal === item.name;
+            return `<div class="fuel-bd-row ${isActive ? "active" : ""}" onclick="toggleFuelFilterFromBreakdown('${escapeHtml(item.name)}')">
+              <div class="fuel-bd-top">
+                <span>${escapeHtml(item.name)}</span>
+                <span class="mono">${fmt(item.cost)} ฿ (${pct}%)</span>
+              </div>
+              <div class="fuel-bd-bar-bg"><div class="fuel-bd-bar-fill" style="width:${pct}%"></div></div>
+              <div class="fuel-bd-sub">
+                <span>เติม ${item.count} ครั้ง · ${fmt(item.liters, 1)} ลิตร</span>
+                <span>เฉลี่ย ${item.liters > 0 ? fmt(item.cost / item.liters, 2) : "--"} ฿/ล.</span>
+              </div>
+            </div>`;
+          })
+          .join("")}</div>`;
+      }
+
+      function toggleFuelFilterFromBreakdown(fuelName) {
+        const next = STATE.logFuelFilterVal === fuelName ? "all" : fuelName;
+        const sel = document.getElementById("logFuelFilter");
+        if (sel) sel.value = next;
+        onLogFuelFilterChange(next);
+      }
+
       async function renderStats() {
         if (!STATE.activeCarId) return;
-        const logs = STATE.logs;
+        populateLogMonthFilter();
+        populateLogFuelFilter();
+        updateResetFilterBtn();
+
+        const logs = getFilteredLogs();
         const period = STATE.statsPeriod;
 
         const totals = {
@@ -5085,21 +5770,69 @@
         };
         let totalLiters = 0,
           sumKml = 0,
-          kmlCount = 0;
+          kmlCount = 0,
+          fullCount = 0,
+          maxFill = 0,
+          bestKml = 0,
+          worstKml = Infinity;
+        const prices = [];
 
         logs.forEach((l) => {
+          const c = Number(l.totalCost) || 0;
+          const p = Number(l.pricePerLiter) || 0;
           totals.totalDistance += l.distanceFromPrevious || 0;
-          totals.totalCost += Number(l.totalCost) || 0;
+          totals.totalCost += c;
           totalLiters += Number(l.liters) || 0;
-          if (l.kml != null) {
+          if (c > maxFill) maxFill = c;
+          if (p > 0) prices.push(p);
+          if (String(l.isFullTank).toUpperCase() === "TRUE" || l.isFullTank === true) fullCount++;
+          if (l.kml != null && l.kml > 0) {
             sumKml += l.kml;
             kmlCount++;
+            if (l.kml > bestKml) bestKml = l.kml;
+            if (l.kml < worstKml) worstKml = l.kml;
           }
         });
         totals.avgKml = kmlCount ? round2(sumKml / kmlCount) : null;
         totals.avgCostPerKm = totals.totalDistance
           ? round2(totals.totalCost / totals.totalDistance)
           : null;
+        const avgPrice = totalLiters > 0 ? totals.totalCost / totalLiters : 0;
+        const avgFill = logs.length ? totals.totalCost / logs.length : 0;
+
+        document.getElementById("statCost").innerHTML =
+          fmt(totals.totalCost) + "<small> ฿</small>";
+        document.getElementById("statCostSub").textContent =
+          logs.length ? `จาก ${logs.length} รายการ` : "ไม่มีข้อมูล";
+        document.getElementById("statDistance").innerHTML =
+          fmt(totals.totalDistance) + "<small> กม.</small>";
+        document.getElementById("statDistSub").textContent =
+          logs.length && totals.totalDistance > 0 ? `เฉลี่ย ${fmt(totals.totalDistance / logs.length)} กม./ครั้ง` : "ไม่มีข้อมูลระยะทาง";
+        document.getElementById("statKml").innerHTML =
+          (totals.avgKml != null ? fmt(totals.avgKml, 1) : "--") + "<small> กม./ล.</small>";
+        document.getElementById("statKmlSub").textContent =
+          kmlCount > 0 ? `ดีสุด ${fmt(bestKml, 1)} · ต่ำสุด ${fmt(worstKml, 1)}` : "รอเติมเต็มถัง 2 รอบ";
+        document.getElementById("statCostKm").innerHTML =
+          (totals.avgCostPerKm != null ? fmt(totals.avgCostPerKm, 2) : "--") +
+          "<small> ฿</small>";
+        document.getElementById("statLiters").innerHTML =
+          fmt(totalLiters, 1) + "<small> ล.</small>";
+        document.getElementById("statLitersSub").textContent =
+          logs.length ? `เฉลี่ย ${fmt(totalLiters / logs.length, 1)} ล./ครั้ง` : "--";
+        document.getElementById("statFills").innerHTML =
+          fmt(logs.length) + "<small> ครั้ง</small>";
+        document.getElementById("statFillsSub").textContent =
+          `เต็มถัง ${fullCount} · ไม่เต็ม ${logs.length - fullCount}`;
+        document.getElementById("statAvgPrice").innerHTML =
+          (avgPrice > 0 ? fmt(avgPrice, 2) : "--") + "<small> ฿</small>";
+        document.getElementById("statPriceRange").textContent =
+          prices.length ? `${fmt(Math.min(...prices), 2)} – ${fmt(Math.max(...prices), 2)} ฿/ล.` : "--";
+        document.getElementById("statAvgFill").innerHTML =
+          (avgFill > 0 ? fmt(avgFill) : "--") + "<small> ฿</small>";
+        document.getElementById("statMaxFillSub").textContent =
+          maxFill > 0 ? `เติมสูงสุด ${fmt(maxFill)} ฿` : "--";
+
+        renderFuelBreakdown(logs, totals.totalCost);
 
         const map = {};
         logs.forEach((l) => {
@@ -5133,28 +5866,18 @@
               : null,
           }));
 
-        document.getElementById("statDistance").innerHTML =
-          fmt(totals.totalDistance) + "<small> กม.</small>";
-        document.getElementById("statCost").innerHTML =
-          fmt(totals.totalCost) + "<small> ฿</small>";
-        document.getElementById("statKml").textContent =
-          totals.avgKml != null ? totals.avgKml : "--";
-        document.getElementById("statCostKm").innerHTML =
-          (totals.avgCostPerKm != null ? fmt(totals.avgCostPerKm) : "--") +
-          "<small> ฿</small>";
-
         const labels = buckets.map((b) => b.key);
         const costData = buckets.map((b) => b.cost);
         const kmlData = buckets.map((b) => b.avgKml);
 
         if (typeof Chart !== "undefined") {
-          const gridColor = getComputedStyle(document.body).getPropertyValue(
-            "--border",
-          );
-          const textColor = getComputedStyle(document.body).getPropertyValue(
-            "--text-muted",
-          );
-          Chart.defaults.font.family = "'Inter',sans-serif";
+          const cs = getComputedStyle(document.body);
+          const isLight = document.body.getAttribute("data-theme") === "light";
+          const gridColor = isLight ? "rgba(15, 23, 42, 0.06)" : "rgba(255, 255, 255, 0.07)";
+          const textColor = cs.getPropertyValue("--text-muted").trim();
+          const accentColor = cs.getPropertyValue("--accent").trim();
+          const lineColor = getContrastLineColor(accentColor);
+          Chart.defaults.font.family = "'Noto Sans Thai','Inter',sans-serif";
           Chart.defaults.color = textColor;
 
           if (STATE.costChart) STATE.costChart.destroy();
@@ -5166,16 +5889,17 @@
                 {
                   label: "ค่าน้ำมัน (฿)",
                   data: costData,
-                  backgroundColor: "#FF7A29",
+                  backgroundColor: accentColor,
                   borderRadius: 6,
+                  maxBarThickness: 36,
                 },
               ],
             },
             options: {
               plugins: { legend: { display: false } },
               scales: {
-                x: { grid: { display: false } },
-                y: { grid: { color: gridColor } },
+                x: { grid: { display: false }, border: { display: false } },
+                y: { beginAtZero: true, border: { display: false }, grid: { color: gridColor }, ticks: { callback: (v) => fmt(v) + " ฿" } },
               },
             },
           });
@@ -5189,30 +5913,30 @@
                 {
                   label: "กม./ลิตร",
                   data: kmlData,
-                  borderColor: "#22D3B0",
-                  backgroundColor: "rgba(34,211,176,.15)",
+                  borderColor: lineColor,
+                  backgroundColor: lineColor + "22",
                   fill: true,
                   tension: 0.35,
                   pointRadius: 4,
-                  pointBackgroundColor: "#22D3B0",
+                  pointBackgroundColor: lineColor,
+                  spanGaps: true,
                 },
               ],
             },
             options: {
               plugins: { legend: { display: false } },
               scales: {
-                x: { grid: { display: false } },
-                y: { grid: { color: gridColor } },
+                x: { grid: { display: false }, border: { display: false } },
+                y: { border: { display: false }, grid: { color: gridColor }, ticks: { callback: (v) => fmt(v, 1) } },
               },
             },
           });
 
-          // ---- กราฟระดับน้ำมันคงเหลือย้อนหลัง (ต่อรอบเติม ไม่ผูกกับ period) ----
           const levelTitle = document.getElementById("fuelLevelChartTitle");
           const levelCard = document.getElementById("fuelLevelChartCard");
           const levelLogs = logs
             .filter((l) => l.remainingPercent != null)
-            .slice(-20); // เอาแค่ 20 รอบล่าสุดกันกราฟรก
+            .slice(-20);
 
           if (levelLogs.length >= 2) {
             levelTitle.style.display = "flex";
@@ -5253,10 +5977,11 @@
                     },
                   },
                   scales: {
-                    x: { grid: { display: false } },
+                    x: { grid: { display: false }, border: { display: false } },
                     y: {
                       min: 0,
                       max: 100,
+                      border: { display: false },
                       grid: { color: gridColor },
                       ticks: { callback: (v) => v + "%" },
                     },
@@ -5270,10 +5995,6 @@
           }
         }
 
-        // --- ประวัติการเติม: เติมตัวเลือกเดือนในดรอปดาวน์ แล้วแสดงรายการ
-        //     (แยกเป็นฟังก์ชันของตัวเองด้านล่าง เพื่อให้ค้นหา/กรองเดือน/เปลี่ยนหน้า
-        //     ทำงานได้เร็ว โดยไม่ต้องคำนวณกราฟทั้งหมดซ้ำทุกครั้ง) ---
-        populateLogMonthFilter();
         renderLogHistory();
       }
 
@@ -5334,6 +6055,16 @@
           logs = logs.filter(
             (l) => l.date && l.date.startsWith(STATE.logMonthFilterVal),
           );
+        }
+
+        if (STATE.logFuelFilterVal && STATE.logFuelFilterVal !== "all") {
+          logs = logs.filter((l) => l.fuelType === STATE.logFuelFilterVal);
+        }
+
+        if (STATE.logFullFilterVal === "full") {
+          logs = logs.filter((l) => String(l.isFullTank).toUpperCase() === "TRUE" || l.isFullTank === true);
+        } else if (STATE.logFullFilterVal === "partial") {
+          logs = logs.filter((l) => !(String(l.isFullTank).toUpperCase() === "TRUE" || l.isFullTank === true));
         }
 
         const q = (STATE.logSearchQuery || "").trim().toLowerCase();
@@ -5421,18 +6152,33 @@
         allCard.innerHTML = html;
       }
 
-      // ค้นหาในประวัติการเติม (พิมพ์แล้วกรองทันที)
+      // ค้นหาในรายงาน (อัปเดตทั้ง KPI, สัดส่วนน้ำมัน, กราฟ และประวัติ)
       function onLogSearchInput(val) {
         STATE.logSearchQuery = val;
         STATE.logPage = 1;
-        renderLogHistory();
+        renderStats();
       }
 
-      // เปลี่ยนเดือนที่กรองในประวัติการเติม
+      // เปลี่ยนเดือนที่กรองในรายงาน
       function onLogMonthFilterChange(val) {
         STATE.logMonthFilterVal = val;
         STATE.logPage = 1;
-        renderLogHistory();
+        renderStats();
+      }
+
+      function onLogFuelFilterChange(val) {
+        STATE.logFuelFilterVal = val;
+        STATE.logPage = 1;
+        renderStats();
+      }
+
+      function onLogFullFilterChange(val) {
+        STATE.logFullFilterVal = val;
+        STATE.logPage = 1;
+        document.querySelectorAll("#logFullFilterChips .quick-chip").forEach((b) => {
+          b.classList.toggle("active", b.dataset.full === val);
+        });
+        renderStats();
       }
 
       // ---------------- Utils ----------------
@@ -5632,6 +6378,146 @@
           monthLogs.length + "<small> ครั้ง</small>";
         document.getElementById("homeCostKm").innerHTML =
           (dist > 0 ? fmt(cost / dist) : "--") + "<small> ฿</small>";
+
+        const liters = monthLogs.reduce((a, l) => a + (Number(l.liters) || 0), 0);
+        const avgPrice = liters > 0 ? cost / liters : 0;
+        const effLogs = monthLogs.filter((l) => Number(l.kml) > 0);
+        const monthKml = effLogs.length
+          ? effLogs.reduce((a, l) => a + Number(l.kml), 0) / effLogs.length
+          : 0;
+        const effEl = document.getElementById("heroEffValue");
+        const metaEl = document.getElementById("heroFuelMeta");
+        if (effEl) {
+          effEl.innerHTML = (monthKml > 0 ? fmt(monthKml, 1) : (document.getElementById("gaugeValue")?.textContent || "--")) + "<small> กม./ล.</small>";
+        }
+        if (metaEl) {
+          metaEl.textContent = `เติม ${fmt(liters, 1)} ล. · ${avgPrice > 0 ? fmt(avgPrice, 2) : "--"} ฿/ล. · ${dist > 0 ? fmt(cost / dist, 2) : "--"} ฿/กม.`;
+        }
+
+        const kmlLogsAll = carLogs.filter((l) => Number(l.kml) > 0);
+        const trendEl = document.getElementById("gaugeTrendPill");
+        if (trendEl) {
+          if (kmlLogsAll.length >= 2) {
+            const latestKml = Number(kmlLogsAll[kmlLogsAll.length - 1].kml);
+            const prevKml = Number(kmlLogsAll[kmlLogsAll.length - 2].kml);
+            const diff = latestKml - prevKml;
+            trendEl.style.display = "inline-flex";
+            if (diff > 0.05) {
+              trendEl.className = "gauge-trend-pill up";
+              trendEl.textContent = `▲ ดีขึ้น +${fmt(diff, 1)} จากรอบก่อน`;
+            } else if (diff < -0.05) {
+              trendEl.className = "gauge-trend-pill down";
+              trendEl.textContent = `▼ แย่ลง ${fmt(diff, 1)} จากรอบก่อน`;
+            } else {
+              trendEl.className = "gauge-trend-pill";
+              trendEl.textContent = "● เท่ารอบก่อน";
+            }
+          } else {
+            trendEl.style.display = "none";
+          }
+        }
+
+        const avgFill = monthLogs.length ? cost / monthLogs.length : 0;
+        const maxFill = monthLogs.length
+          ? Math.max(...monthLogs.map((l) => Number(l.totalCost) || 0))
+          : 0;
+        const avgEl = document.getElementById("walletAvgFill");
+        const maxEl = document.getElementById("walletMaxFill");
+        const totLitersEl = document.getElementById("fuelTotalLiters");
+        if (avgEl) avgEl.innerHTML = (monthLogs.length ? fmt(avgFill) : "--") + "<small> ฿</small>";
+        if (maxEl) maxEl.innerHTML = (maxFill > 0 ? fmt(maxFill) : "--") + "<small> ฿</small>";
+        if (totLitersEl) totLitersEl.innerHTML = (liters > 0 ? fmt(liters, 1) : "--") + "<small> ล.</small>";
+
+        let prevCost = 0;
+        if (STATE.mainMonth && /^\d{4}-\d{2}$/.test(STATE.mainMonth)) {
+          const [y, m] = STATE.mainMonth.split("-").map(Number);
+          const pd = new Date(y, m - 2, 1);
+          const prevKey = `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, "0")}`;
+          prevCost = carLogs
+            .filter((l) => l.date && l.date.startsWith(prevKey))
+            .reduce((a, l) => a + (Number(l.totalCost) || 0), 0);
+        }
+        const pctEl = document.getElementById("walletPacePct");
+        const barEl = document.getElementById("walletBarFill");
+        const spentEl = document.getElementById("walletSpentText");
+        const prevEl = document.getElementById("walletPrevText");
+        if (spentEl) spentEl.textContent = `เดือนนี้ ${fmt(cost)} ฿`;
+        if (prevEl) prevEl.textContent = prevCost > 0 ? `เดือนก่อน ${fmt(prevCost)} ฿` : "ยังไม่มีข้อมูลเดือนก่อน";
+        if (pctEl && barEl) {
+          if (prevCost > 0) {
+            const pct = Math.round((cost / prevCost) * 100);
+            pctEl.textContent = `${pct}%`;
+            barEl.style.width = `${Math.min(100, pct)}%`;
+            barEl.style.background = pct > 100 ? "var(--bad)" : (pct > 85 ? "var(--warn)" : "var(--good)");
+          } else {
+            pctEl.textContent = cost > 0 ? "เดือนแรก" : "--%";
+            barEl.style.width = cost > 0 ? "100%" : "0%";
+            barEl.style.background = "var(--accent)";
+          }
+        }
+      }
+
+      function goHeroSlide(idx) {
+        const el = document.getElementById("heroCarousel");
+        if (!el) return;
+        const target = ((idx % 2) + 2) % 2;
+        el.scrollTo({ left: target * el.clientWidth, behavior: "smooth" });
+        updateHeroDots(target);
+      }
+
+      let heroScrollRaf = 0;
+      let heroSwipeStart = null;
+      function onHeroCarouselScroll() {
+        if (heroScrollRaf) return;
+        heroScrollRaf = requestAnimationFrame(() => {
+          heroScrollRaf = 0;
+          const el = document.getElementById("heroCarousel");
+          if (!el || !el.clientWidth) return;
+          const idx = Math.round(el.scrollLeft / el.clientWidth);
+          updateHeroDots(idx);
+        });
+      }
+
+      function initHeroLoopSwipe() {
+        const el = document.getElementById("heroCarousel");
+        if (!el || el._loopBound) return;
+        el._loopBound = true;
+        el.addEventListener("pointerdown", (e) => {
+          heroSwipeStart = { x: e.clientX, y: e.clientY, left: el.scrollLeft };
+        }, { passive: true });
+        el.addEventListener("pointerup", (e) => {
+          if (!heroSwipeStart) return;
+          const dx = e.clientX - heroSwipeStart.x;
+          const dy = e.clientY - heroSwipeStart.y;
+          const startLeft = heroSwipeStart.left;
+          heroSwipeStart = null;
+          if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy)) return;
+          const maxLeft = el.scrollWidth - el.clientWidth;
+          if (startLeft <= 4 && dx > 36) {
+            goHeroSlide(1);
+          } else if (startLeft >= maxLeft - 4 && dx < -36) {
+            goHeroSlide(0);
+          }
+        }, { passive: true });
+      }
+
+      function updateHeroDots(idx) {
+        const safeIdx = idx === 1 ? 1 : 0;
+        localStorage.setItem("ff_hero_slide", String(safeIdx));
+        document.querySelectorAll(".hero-dot").forEach((d, i) => {
+          d.classList.toggle("active", i === safeIdx);
+        });
+      }
+
+      function restoreHeroSlide() {
+        initHeroLoopSwipe();
+        const saved = Number(localStorage.getItem("ff_hero_slide") || 0);
+        const safeIdx = saved === 1 ? 1 : 0;
+        const el = document.getElementById("heroCarousel");
+        if (el && el.clientWidth) {
+          el.scrollLeft = safeIdx * el.clientWidth;
+        }
+        updateHeroDots(safeIdx);
       }
 
       // 3. ฟังก์ชันเหตุการณ์ตอนกดเปลี่ยนเดือนที่ดรอปดาวน์หน้าหลัก
@@ -5724,14 +6610,30 @@
       // ผูกกับ STATE.mainMonth (เดือนที่เลือกจากแถบด้านบน) — แสดง "ทุกรายการ"
       // ที่เติมในเดือนนั้น (ไม่ใช่แค่ค่าเฉลี่ยรวม) แท่ง = ค่าน้ำมันแต่ละครั้ง,
       // เส้น = กม./ลิตร ของแต่ละครั้ง ให้เห็นความผันผวนรายรายการชัดเจน
+      function setHomeChartMode(mode) {
+        STATE.homeChartMode = mode;
+        localStorage.setItem("ff_chart_mode", mode);
+        document.querySelectorAll("#homeChartTabs button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === mode);
+        });
+        renderHomeChart();
+      }
+
       function renderHomeChart() {
         const canvas = document.getElementById("homeTrendChart");
         const card = document.getElementById("homeChartCard");
         const emptyEl = document.getElementById("homeChartEmpty");
         const legendEl = document.getElementById("homeChartLegend");
+        const insightsEl = document.getElementById("homeChartInsights");
         const titleEl = document.getElementById("homeChartTitle");
         const subEl = document.getElementById("homeChartSub");
         if (!canvas || typeof Chart === "undefined") return;
+
+        const mode = STATE.homeChartMode || localStorage.getItem("ff_chart_mode") || "cost";
+        STATE.homeChartMode = mode;
+        document.querySelectorAll("#homeChartTabs button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === mode);
+        });
 
         const carLogs = STATE.logs.filter(
           (l) => l.carId === STATE.activeCarId,
@@ -5744,21 +6646,10 @@
         if (card) card.style.display = "block";
 
         const thaiMonthsShort = [
-          "ม.ค.",
-          "ก.พ.",
-          "มี.ค.",
-          "เม.ย.",
-          "พ.ค.",
-          "มิ.ย.",
-          "ก.ค.",
-          "ส.ค.",
-          "ก.ย.",
-          "ต.ค.",
-          "พ.ย.",
-          "ธ.ค.",
+          "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+          "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค.",
         ];
 
-        // อัปเดตหัวข้อการ์ดให้ตรงกับเดือนที่เลือกจากแถบด้านบน
         if (STATE.mainMonth && STATE.mainMonth.includes("-")) {
           const [yyyy, mm] = STATE.mainMonth.split("-");
           const monthName = thaiMonthsShort[parseInt(mm) - 1];
@@ -5766,10 +6657,7 @@
           if (titleEl)
             titleEl.textContent = `แนวโน้มเดือน ${monthName} ${thaiYear}`;
         }
-        if (subEl) subEl.textContent = "ค่าน้ำมัน & กม./ลิตร ต่อรายการ";
 
-        // กรองเฉพาะรายการของ "เดือนที่เลือก" — STATE.logs เรียงเก่า→ใหม่อยู่แล้ว
-        // (จาก enrichLogs) จึงกราฟจะไล่ตามลำดับเวลาโดยอัตโนมัติ
         const monthLogs = carLogs.filter(
           (l) => l.date && l.date.startsWith(STATE.mainMonth),
         );
@@ -5777,6 +6665,7 @@
         if (!monthLogs.length) {
           canvas.style.display = "none";
           if (legendEl) legendEl.style.display = "none";
+          if (insightsEl) insightsEl.style.display = "none";
           if (emptyEl) emptyEl.style.display = "block";
           if (STATE.homeTrendChart) {
             STATE.homeTrendChart.destroy();
@@ -5786,11 +6675,9 @@
         }
         canvas.style.display = "block";
         if (legendEl) legendEl.style.display = "flex";
+        if (insightsEl) insightsEl.style.display = "grid";
         if (emptyEl) emptyEl.style.display = "none";
 
-        // ถ้ากราฟยังมองไม่เห็น/ยังไม่ได้จัดวาง (ความกว้าง 0) อย่าเพิ่งสร้าง ไม่งั้น Chart.js
-        // จะวาดที่ขนาดเริ่มต้นแล้วขยายภายหลัง เห็นเป็นแอนิเมชันเติบโตจากมุมซ้ายบน
-        // → รอจนมองเห็นแล้วค่อยสร้าง จะได้แท่งวิ่งขึ้นจากล่างเหมือนตอนเปลี่ยนเดือน
         if (!canvas.offsetWidth) {
           STATE.homeChartDeferred = true;
           if (!STATE.homeChartRO && typeof ResizeObserver !== "undefined") {
@@ -5806,90 +6693,230 @@
         }
         STATE.homeChartDeferred = false;
 
-        // แกน X = วันที่ของแต่ละรายการ (แค่เลขวัน เพราะอยู่ในเดือนเดียวกันหมดแล้ว)
-        const labels = monthLogs.map((l) => String(new Date(l.date).getDate()));
+        const labels = monthLogs.map((l) => {
+          const d = new Date(l.date);
+          return `${d.getDate()} ${thaiMonthsShort[d.getMonth()]}`;
+        });
         const costData = monthLogs.map((l) => Number(l.totalCost) || 0);
-        const kmlData = monthLogs.map((l) => (l.kml != null ? l.kml : null));
+        const litersData = monthLogs.map((l) => Number(l.liters) || 0);
+        const distData = monthLogs.map((l) => Number(l.distanceFromPrevious) || 0);
+        const kmlData = monthLogs.map((l) => (l.kml != null && l.kml > 0 ? Number(l.kml) : null));
+        const pplData = monthLogs.map((l) => Number(l.pricePerLiter) || 0);
 
-        const gridColor = getComputedStyle(document.body).getPropertyValue(
-          "--border",
-        );
-        const textColor = getComputedStyle(document.body).getPropertyValue(
-          "--text-muted",
-        );
-        const accentColor = getComputedStyle(document.body)
-          .getPropertyValue("--accent")
-          .trim();
-        // สีเส้น "กม./ลิตร" คำนวณสดจาก accent ปัจจุบัน ไม่ใช้ --good ตรง ๆ เพราะ
-        // บางธีม (เขียว/ฟ้าอมเขียว) สี accent จะใกล้เคียง --good มากจนแยกไม่ออก
+        const cs = getComputedStyle(document.body);
+        const isLight = document.body.getAttribute("data-theme") === "light";
+        const gridColor = isLight ? "rgba(15, 23, 42, 0.06)" : "rgba(255, 255, 255, 0.07)";
+        const textColor = cs.getPropertyValue("--text-muted").trim();
+        const accentColor = cs.getPropertyValue("--accent").trim();
+        const goodColor = cs.getPropertyValue("--good").trim() || "#22d3b0";
+        const badColor = cs.getPropertyValue("--bad").trim() || "#ff5470";
         const lineColor = getContrastLineColor(accentColor);
-        // อัปเดตจุดสีใน legend ให้ตรงกับสีเส้นที่คำนวณสดนี้ด้วย ไม่งั้น legend
-        // (ที่ผูกกับ --good แบบ hardcode ใน HTML) จะไม่ตรงกับสีจริงในกราฟ
-        const legendLineDot = document.getElementById("homeChartLegendLineDot");
-        if (legendLineDot) legendLineDot.style.background = lineColor;
-        Chart.defaults.font.family = "'Inter',sans-serif";
+
+        Chart.defaults.font.family = "'Noto Sans Thai','Inter',sans-serif";
         Chart.defaults.color = textColor;
+
+        let datasets = [];
+        let scales = {};
+
+        if (mode === "cost") {
+          const avgCost = costData.reduce((a, b) => a + b, 0) / costData.length;
+          const maxCost = Math.max(...costData);
+          const avgPpl = litersData.reduce((a, b) => a + b, 0) > 0
+            ? costData.reduce((a, b) => a + b, 0) / litersData.reduce((a, b) => a + b, 0)
+            : 0;
+          if (subEl) subEl.textContent = "เปรียบเทียบค่าน้ำมันแต่ละครั้งกับค่าเฉลี่ย";
+          if (insightsEl) {
+            insightsEl.innerHTML = `
+              <div class="chart-ins-item"><span>เฉลี่ย/ครั้ง</span><b class="mono">${fmt(avgCost)} ฿</b></div>
+              <div class="chart-ins-item"><span>เติมสูงสุด</span><b class="mono">${fmt(maxCost)} ฿</b></div>
+              <div class="chart-ins-item"><span>เฉลี่ย/ลิตร</span><b class="mono">${avgPpl > 0 ? fmt(avgPpl, 2) : "--"} ฿</b></div>
+            `;
+          }
+          if (legendEl) {
+            legendEl.innerHTML = `
+              <span><i style="background:${accentColor}"></i>ค่าน้ำมัน (฿)</span>
+              <span><i style="background:${lineColor}"></i>ค่าเฉลี่ย (${fmt(avgCost)} ฿)</span>
+            `;
+          }
+          datasets = [
+            {
+              type: "bar",
+              label: "ค่าน้ำมัน (฿)",
+              data: costData,
+              backgroundColor: costData.map((v) => v > avgCost * 1.15 ? badColor : accentColor),
+              borderRadius: 7,
+              maxBarThickness: 34,
+              order: 2,
+            },
+            {
+              type: "line",
+              label: "ค่าเฉลี่ย (฿)",
+              data: costData.map(() => Math.round(avgCost)),
+              borderColor: lineColor,
+              borderDash: [5, 5],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false,
+              order: 1,
+            },
+          ];
+          scales = {
+            x: { grid: { display: false }, border: { display: false } },
+            y: { beginAtZero: true, border: { display: false }, grid: { color: gridColor }, ticks: { callback: (v) => fmt(v) + " ฿" } },
+          };
+        } else if (mode === "kml") {
+          const validKml = kmlData.filter((v) => v != null);
+          const avgKml = validKml.length ? validKml.reduce((a, b) => a + b, 0) / validKml.length : 0;
+          const bestKml = validKml.length ? Math.max(...validKml) : 0;
+          const worstKml = validKml.length ? Math.min(...validKml) : 0;
+          if (subEl) subEl.textContent = "อัตราสิ้นเปลืองแต่ละรอบเทียบค่าเฉลี่ย";
+          if (insightsEl) {
+            insightsEl.innerHTML = `
+              <div class="chart-ins-item"><span>เฉลี่ย</span><b class="mono">${avgKml > 0 ? fmt(avgKml, 1) : "--"} กม./ล.</b></div>
+              <div class="chart-ins-item"><span>ประหยัดสุด</span><b class="mono" style="color:var(--good)">${bestKml > 0 ? fmt(bestKml, 1) : "--"}</b></div>
+              <div class="chart-ins-item"><span>ต่ำสุด</span><b class="mono" style="color:var(--bad)">${worstKml > 0 ? fmt(worstKml, 1) : "--"}</b></div>
+            `;
+          }
+          if (legendEl) {
+            legendEl.innerHTML = `
+              <span><i style="background:${goodColor}"></i>ดีกว่าเฉลี่ย</span>
+              <span><i style="background:${badColor}"></i>ต่ำกว่าเฉลี่ย</span>
+            `;
+          }
+          datasets = [
+            {
+              type: "line",
+              label: "กม./ลิตร",
+              data: kmlData,
+              borderColor: accentColor,
+              backgroundColor: accentColor + "22",
+              fill: true,
+              tension: 0.35,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              pointBackgroundColor: kmlData.map((v) => (v == null ? accentColor : v >= avgKml ? goodColor : badColor)),
+              pointBorderColor: "#fff",
+              pointBorderWidth: 1.5,
+              spanGaps: true,
+              order: 1,
+            },
+            {
+              type: "line",
+              label: "ค่าเฉลี่ย",
+              data: kmlData.map(() => (avgKml > 0 ? Number(avgKml.toFixed(2)) : null)),
+              borderColor: textColor,
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+              order: 2,
+            },
+          ];
+          scales = {
+            x: { grid: { display: false }, border: { display: false } },
+            y: { border: { display: false }, grid: { color: gridColor }, ticks: { callback: (v) => fmt(v, 1) } },
+          };
+        } else {
+          const totDist = distData.reduce((a, b) => a + b, 0);
+          const totLiters = litersData.reduce((a, b) => a + b, 0);
+          const avgDist = distData.filter((d) => d > 0).length
+            ? totDist / distData.filter((d) => d > 0).length
+            : 0;
+          if (subEl) subEl.textContent = "ระยะทางที่วิ่งได้ & ปริมาณน้ำมันที่เติม";
+          if (insightsEl) {
+            insightsEl.innerHTML = `
+              <div class="chart-ins-item"><span>ระยะทางรวม</span><b class="mono">${fmt(totDist)} กม.</b></div>
+              <div class="chart-ins-item"><span>เฉลี่ย/รอบ</span><b class="mono">${avgDist > 0 ? fmt(avgDist) : "--"} กม.</b></div>
+              <div class="chart-ins-item"><span>เติมรวม</span><b class="mono">${fmt(totLiters, 1)} ล.</b></div>
+            `;
+          }
+          if (legendEl) {
+            legendEl.innerHTML = `
+              <span><i style="background:${accentColor}"></i>ระยะทาง (กม.)</span>
+              <span><i style="background:${lineColor}"></i>ปริมาณ (ลิตร)</span>
+            `;
+          }
+          datasets = [
+            {
+              type: "bar",
+              label: "ระยะทาง (กม.)",
+              data: distData,
+              backgroundColor: accentColor,
+              borderRadius: 6,
+              yAxisID: "y",
+              order: 2,
+            },
+            {
+              type: "line",
+              label: "ปริมาณ (ลิตร)",
+              data: litersData,
+              borderColor: lineColor,
+              backgroundColor: lineColor,
+              tension: 0.35,
+              pointRadius: 4,
+              yAxisID: "y1",
+              order: 1,
+            },
+          ];
+          scales = {
+            x: { grid: { display: false }, border: { display: false } },
+            y: { beginAtZero: true, position: "left", border: { display: false }, grid: { color: gridColor }, ticks: { callback: (v) => fmt(v) } },
+            y1: { beginAtZero: true, position: "right", border: { display: false }, grid: { display: false }, ticks: { callback: (v) => fmt(v, 0) + " ล." } },
+          };
+        }
 
         if (STATE.homeTrendChart) STATE.homeTrendChart.destroy();
         STATE.homeTrendChart = new Chart(canvas, {
-          data: {
-            labels,
-            datasets: [
-              {
-                type: "bar",
-                label: "ค่าน้ำมัน (฿)",
-                data: costData,
-                backgroundColor: accentColor,
-                borderRadius: 6,
-                yAxisID: "y",
-                order: 2,
-              },
-              {
-                type: "line",
-                label: "กม./ลิตร",
-                data: kmlData,
-                borderColor: lineColor,
-                backgroundColor: lineColor,
-                tension: 0.35,
-                pointRadius: 4,
-                pointBackgroundColor: lineColor,
-                yAxisID: "y1",
-                order: 1,
-                spanGaps: true,
-              },
-            ],
-          },
+          data: { labels, datasets },
           options: {
-            // วาดซ้ำเงียบ ๆ ตอนข้อมูลจริงมาแทนสแนปช็อต: ปิด animation กันกราฟเด้งซ้ำสองรอบ
-            animation: STATE.quietRepaint ? false : { duration: 800, easing: "easeOutCubic" },
-            // ปรับขนาดตามหน้าจอแล้วไม่ต้องมีแอนิเมชัน (เป็นต้นเหตุที่กราฟขยายจากมุมซ้ายบน)
+            animation: STATE.quietRepaint ? false : { duration: 650, easing: "easeOutCubic" },
             transitions: { resize: { animation: { duration: 0 } } },
             plugins: {
               legend: { display: false },
               tooltip: {
+                padding: 10,
                 callbacks: {
-                  title: (items) =>
-                    formatDateFull(monthLogs[items[0].dataIndex].date),
+                  title: (items) => {
+                    const log = monthLogs[items[0].dataIndex];
+                    return `${formatDateFull(log.date)} · ${log.fuelType || "น้ำมัน"}`;
+                  },
+                  label: () => null,
+                  afterBody: (items) => {
+                    const log = monthLogs[items[0].dataIndex];
+                    const lines = [
+                      `💰 ค่าน้ำมัน: ${fmt(log.totalCost)} ฿ (${fmt(log.liters, 2)} ล.)`,
+                      `⛽ ราคา: ${log.pricePerLiter ? fmt(log.pricePerLiter, 2) : "--"} ฿/ล.`,
+                    ];
+                    if (log.distanceFromPrevious > 0) {
+                      lines.push(`🛣️ ระยะทาง: +${fmt(log.distanceFromPrevious)} กม.`);
+                    }
+                    lines.push(
+                      log.kml > 0
+                        ? `⚡ อัตราสิ้นเปลือง: ${fmt(log.kml, 1)} กม./ลิตร`
+                        : `⚡ อัตราสิ้นเปลือง: ${log.isFullTank ? "รอเติมเต็มถังรอบถัดไป" : "เติมไม่เต็มถัง"}`,
+                    );
+                    return lines;
+                  },
                 },
               },
             },
             interaction: { mode: "index", intersect: false },
-            scales: {
-              x: { grid: { display: false } },
-              y: {
-                position: "left",
-                grid: { color: gridColor },
-                ticks: { callback: (v) => fmt(v) },
-              },
-              y1: {
-                position: "right",
-                grid: { display: false },
-                ticks: { callback: (v) => fmt(v) },
-              },
-            },
+            scales,
           },
         });
       }
+
+      function hideChartTooltips() {
+        [STATE.homeTrendChart, STATE.costChart, STATE.kmlChart, STATE.fuelLevelChart].forEach((ch) => {
+          if (!ch || !ch.tooltip) return;
+          if (ch.tooltip.getActiveElements && ch.tooltip.getActiveElements().length) {
+            ch.setActiveElements([]);
+            ch.tooltip.setActiveElements([], { x: 0, y: 0 });
+            ch.update("none");
+          }
+        });
+      }
+      window.addEventListener("scroll", hideChartTooltips, { passive: true });
     </script>
     <script>
       if ("serviceWorker" in navigator)
