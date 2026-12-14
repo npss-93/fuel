@@ -3811,3 +3811,127 @@ canvas {
   50% { transform: translate(2px, -1.5px) rotate(6deg); }
   100% { transform: translate(4px, 0) rotate(-4deg); }
 }
+
+/* ============================================================
+   GALAXY S24 ULTRA TUNING & USER RESPONSIVE SETTINGS
+   (Does not modify .bottom-nav styling)
+   ============================================================ */
+
+/* Galaxy S24 Ultra / Flagship Android (~384px - 440px viewport) */
+@media (max-width: 480px) {
+  main {
+    padding: 4px 14px 20px;
+  }
+  .topbar {
+    padding: 10px 14px 8px;
+  }
+  .wallet-hero {
+    padding: 16px 0 12px;
+  }
+  .hero-slide {
+    padding: 0 16px;
+  }
+  .wallet-spend-amount {
+    font-size: 31px;
+  }
+}
+
+/* UI Scale / Density (scoped to content only, leaves .bottom-nav untouched) */
+[data-ui-scale="compact"] main .card,
+[data-ui-scale="compact"] main .wallet-hero,
+[data-ui-scale="compact"] main .home-chart-card,
+[data-ui-scale="compact"] main .report-kpi-card {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-radius: 16px;
+}
+[data-ui-scale="compact"] main .wallet-spend-amount {
+  font-size: 28px;
+}
+[data-ui-scale="compact"] main .section-title {
+  margin: 14px 0 8px;
+  font-size: 13.5px;
+}
+
+[data-ui-scale="large"] main {
+  font-size: 16px;
+}
+[data-ui-scale="large"] main .wallet-spend-amount {
+  font-size: 36px;
+}
+[data-ui-scale="large"] main .metric-tile .v,
+[data-ui-scale="large"] main .report-kpi-card .v {
+  font-size: 21px;
+}
+[data-ui-scale="large"] main .log-card-title .fuel-name {
+  font-size: 16px;
+}
+
+/* Explicit Layout Mode Overrides from Settings */
+@media (min-width: 768px) {
+  body[data-layout-mode="mobile"] #app {
+    max-width: 430px;
+    margin: 0 auto;
+    padding-left: 0;
+    padding-bottom: calc(var(--nav-h) + var(--safe-b) + 22px);
+  }
+  body[data-layout-mode="mobile"] .desktop-sidebar {
+    display: none;
+  }
+  body[data-layout-mode="mobile"] .bottom-nav {
+    display: flex;
+  }
+  body[data-layout-mode="mobile"] .topbar {
+    justify-content: space-between;
+    padding: 12px 16px 10px;
+  }
+  body[data-layout-mode="mobile"] .topbar .brand {
+    display: flex;
+  }
+  body[data-layout-mode="mobile"] main {
+    padding: 4px 14px 20px;
+  }
+  body[data-layout-mode="mobile"] .home-layout,
+  body[data-layout-mode="mobile"] .stats-charts-grid,
+  body[data-layout-mode="mobile"] .settings-grid,
+  body[data-layout-mode="mobile"] .report-filter-grid,
+  body[data-layout-mode="mobile"] #recentLogsCard,
+  body[data-layout-mode="mobile"] #allLogsCard {
+    display: block;
+  }
+  body[data-layout-mode="mobile"] .report-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body[data-layout-mode="mobile"] .home-oil-card .price-ticker {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  body[data-layout-mode="tablet"] #app {
+    max-width: 780px;
+    margin: 0 auto;
+    padding-left: 0;
+    padding-bottom: calc(var(--nav-h) + var(--safe-b) + 22px);
+  }
+  body[data-layout-mode="tablet"] .desktop-sidebar {
+    display: none;
+  }
+  body[data-layout-mode="tablet"] .bottom-nav {
+    display: flex;
+  }
+  body[data-layout-mode="tablet"] .topbar {
+    justify-content: space-between;
+  }
+  body[data-layout-mode="tablet"] .topbar .brand {
+    display: flex;
+  }
+  body[data-layout-mode="tablet"] .home-layout {
+    display: block;
+  }
+}
+
+/* User-Configurable UI Zoom (applies to main & log sheet only, leaves .bottom-nav untouched) */
+main,
+#view-log {
+  zoom: var(--ui-zoom, 1);
+}
