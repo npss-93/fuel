@@ -3274,10 +3274,10 @@ canvas {
 
 /* ---------- Expense-Tracker Ledger List (#recentLogsCard & #allLogsCard) ---------- */
 .ledger-card {
-  padding: 6px 12px;
+  padding: 6px;
 }
 .ledger-card .log-item {
-  padding: 12px 4px;
+  padding: 12px 10px;
 }
 
 /* ---------- Expense-Tracker Amount-First Add Sheet (#view-log) ---------- */
@@ -3731,6 +3731,11 @@ canvas {
 .swipe-gm .swipe-body {
   background: var(--surface);
   border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.swipe-gm.gm-dir-edit .log-item,
+.swipe-gm.gm-dir-del .log-item {
+  border-bottom-color: transparent;
 }
 .gm-bg {
   position: absolute;
