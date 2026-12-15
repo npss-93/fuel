@@ -296,10 +296,26 @@
                         </div>
                         <div class="hero-slide-icon" aria-hidden="true">
                           <svg viewBox="0 0 48 48" fill="none">
-                            <rect x="6" y="12" width="36" height="26" rx="7" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.6"/>
-                            <path d="M10 12V10C10 7.79 11.79 6 14 6H33C35.21 6 37 7.79 37 10V12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-                            <rect x="29" y="21" width="14" height="9" rx="4.5" fill="var(--surface)" stroke="currentColor" stroke-width="2.4"/>
-                            <circle cx="34.5" cy="25.5" r="1.8" fill="currentColor"/>
+                            <!-- Back flap of wallet -->
+                            <path d="M10 15V11C10 8.79 11.79 7 14 7H33C35.21 7 37 8.79 37 11V15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                            <!-- Banknotes emerging from inside the wallet -->
+                            <g class="wallet-bill wallet-bill-2">
+                              <rect x="16" y="13" width="18" height="12" rx="2.2" fill="var(--good)" stroke="var(--surface)" stroke-width="1.3"/>
+                              <rect x="18.2" y="15.2" width="13.6" height="7.6" rx="1.2" stroke="var(--surface)" stroke-width="0.9" stroke-opacity="0.6"/>
+                              <text x="25" y="21.2" text-anchor="middle" font-size="6.8" font-weight="800" fill="#0b1116">฿</text>
+                            </g>
+                            <g class="wallet-bill wallet-bill-1">
+                              <rect x="12" y="14" width="19" height="12.5" rx="2.2" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.4"/>
+                              <rect x="14.3" y="16.3" width="14.4" height="7.9" rx="1.2" stroke="var(--surface)" stroke-width="0.9" stroke-opacity="0.65"/>
+                              <text x="21.5" y="22.4" text-anchor="middle" font-size="7" font-weight="800" fill="#0b1116">฿</text>
+                            </g>
+                            <!-- Front wallet pocket (opaque so bills slide out from behind it) -->
+                            <g class="wallet-body">
+                              <rect x="6" y="15" width="36" height="24" rx="7" fill="var(--surface)"/>
+                              <rect x="6" y="15" width="36" height="24" rx="7" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.6"/>
+                              <rect x="29" y="22.5" width="14" height="9" rx="4.5" fill="var(--surface)" stroke="currentColor" stroke-width="2.4"/>
+                              <circle cx="34.5" cy="27" r="1.8" fill="currentColor"/>
+                            </g>
                           </svg>
                         </div>
                       </div>
@@ -546,7 +562,9 @@
                     step="1"
                     placeholder="0"
                     id="logTotalCost"
+                    enterkeyhint="done"
                     oninput="calcFromMoney(); syncQuickLogChips();"
+                    onkeydown="handleLogEnter(event)"
                   />
                   <span class="suffix">฿</span>
                 </div>
@@ -581,6 +599,8 @@
                   step="1"
                   placeholder="กรอกเลขไมล์"
                   id="logOdometer"
+                  enterkeyhint="done"
+                  onkeydown="handleLogEnter(event)"
                 />
                 <span class="suffix">กม.</span>
               </div>
@@ -1099,6 +1119,20 @@
                 <div class="ts" style="color: var(--text-muted); font-size: 12.5px; line-height: 1.6">
                   แอปบันทึกการเติมน้ำมัน คำนวณอัตราสิ้นเปลือง และติดตามทริป รองรับมือถือ แท็บเล็ต และคอมพิวเตอร์ เก็บข้อมูลใน Google Sheets และ Firebase
                 </div>
+                <details style="margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px">
+                  <summary style="cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent)">
+                    ✨ สรุปรายการอัปเดตทั้งหมดใน V3.0
+                  </summary>
+                  <ul style="margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--text-muted); line-height: 1.65">
+                    <li><b>UI &amp; Responsive ใหม่ทั้งหมด:</b> ปรับโฉมสไตล์บันทึกรายรับรายจ่าย รองรับหน้าจอมือถือ แท็บเล็ต และคอมพิวเตอร์ พร้อมปรับขนาดฟอนต์และเลย์เอาต์</li>
+                    <li><b>หน้าภาพรวม (Hero &amp; กราฟ):</b> การ์ด Hero สลับโหมด Wallet ↔ Gauge แบบ Swipe วนลูป พร้อมแอนิเมชันธนบัตร เข็มเกจ นับตัวเลข และแถบโหลด, ตัวเลือกเดือนแบบ Swipe/แยกเดือน-ปี และกราฟแนวโน้ม 3 โหมด</li>
+                    <li><b>แถบเมนูล่างใหม่:</b> เต็มจอพร้อมไอคอนขยับทุกปุ่ม และปุ่มกลางรูปตู้ปั๊มน้ำมันแบบมีแอนิเมชัน</li>
+                    <li><b>บันทึก &amp; จัดการรายการ:</b> หน้าต่างเติมน้ำมันกรอกไว กด Enter บันทึกทันที, ปัดลงเพื่อปิด, และปัดซ้าย-ขวาเพื่อลบ/แก้ไขสไตล์ Google Messages</li>
+                    <li><b>หน้ารายงาน:</b> แยก 3 แท็บชัดเจน (สรุป &amp; กราฟ, เปรียบเทียบระหว่างเดือนแบบ Scoreboard, ประวัติทั้งหมด)</li>
+                    <li><b>หน้าทริป:</b> ไทม์ไลน์กระชับ เช็คอินทันทีด้วยพิกัด GPS ปัจจุบัน, รับพิกัดที่แชร์จาก Google Maps และ popup จุดแวะแบบ 3 แท็บ</li>
+                    <li><b>ซิงค์ &amp; Android Widget:</b> ซิงค์ข้อมูลระหว่าง Google Sheets ↔ Firebase ครบทั้งรถ ประวัติ ทริป และจุดแวะ พร้อมลิงก์ KWGT Widget ทั้ง 2 ฐานข้อมูล</li>
+                  </ul>
+                </details>
               </div>
             </div>
           </div>
@@ -1149,7 +1183,23 @@
             role="button"
             tabindex="0"
             aria-label="เพิ่มรายการเติมน้ำมัน"
-          ></div>
+          >
+            <svg class="fab-pump-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="3" width="10.8" height="16.2" rx="2.1" fill="#b8c2d0" />
+              <path d="M9.6 3H12.7C13.86 3 14.8 3.94 14.8 5.1V19.2H9.6V3Z" fill="#475569" opacity="0.22" />
+              <rect class="fab-pump-screen" x="5.9" y="5" width="7" height="4.8" rx="1" fill="#0f291e" />
+              <rect class="fab-pump-meter" x="6.9" y="6.7" width="5" height="1.4" rx="0.7" fill="var(--accent)" />
+              <rect x="6.5" y="11.6" width="5.8" height="1.5" rx="0.75" fill="#334155" opacity="0.45" />
+              <rect x="2.6" y="18.8" width="13.6" height="2.5" rx="1.1" fill="#64748b" />
+              <g class="fab-pump-nozzle">
+                <path d="M14.8 10.8H16.2C17.2 10.8 17.8 11.4 17.8 12.4V16.6C17.8 17.8 18.5 18.6 19.6 18.6C20.7 18.6 21.4 17.8 21.4 16.6V9.6C21.4 8.9 21.1 8.3 20.6 7.8L18.2 5.4" stroke="#0f291e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M18 5.2L20.4 7.6V9.9H18.4V7.3L18 5.2Z" fill="#0f291e" />
+              </g>
+            </svg>
+            <svg class="fab-close-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </div>
 
           <button class="nav-btn" data-nav="stats" onclick="openView('stats')">
             <span class="ic">
@@ -2225,14 +2275,75 @@
         bootstrap(true, true);
       }
 
+      function buildLocalWidgetSummary() {
+        const car = STATE.cars.find((c) => String(c.id) === String(STATE.activeCarId)) || STATE.cars[0] || null;
+        const logs = Array.isArray(STATE.logs) ? STATE.logs : [];
+        const now = new Date();
+        const ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+        const monthLogs = logs.filter((l) => String(l.date || "").slice(0, 7) === ym);
+        const monthCost = round2(monthLogs.reduce((a, l) => a + (Number(l.totalCost) || 0), 0));
+        const monthDist = round2(monthLogs.reduce((a, l) => a + (Number(l.distanceFromPrevious) || 0), 0));
+        const monthLiters = round2(monthLogs.reduce((a, l) => a + (Number(l.liters) || 0), 0));
+        const monthKmlLogs = monthLogs.filter((l) => l.kml != null && l.kml > 0);
+        const monthAvgKml = monthKmlLogs.length ? round2(monthKmlLogs.reduce((a, l) => a + Number(l.kml), 0) / monthKmlLogs.length) : null;
+        const allKmlLogs = logs.filter((l) => l.kml != null && l.kml > 0);
+        const latestKml = allKmlLogs.length ? round2(allKmlLogs[allKmlLogs.length - 1].kml) : null;
+        const prevKml = allKmlLogs.length > 1 ? round2(allKmlLogs[allKmlLogs.length - 2].kml) : null;
+        const deltaKml = latestKml != null && prevKml != null ? round2(latestKml - prevKml) : null;
+        const lastLog = logs.length ? logs[logs.length - 1] : null;
+        return {
+          carId: car ? String(car.id) : "default",
+          data: {
+            carName: car ? car.name : "ไม่พบรถ",
+            month: ym,
+            monthCost,
+            monthDistance: monthDist,
+            monthLiters,
+            monthFills: monthLogs.length,
+            monthAvgKml,
+            latestKml,
+            deltaKml,
+            lastOdometer: lastLog ? Number(lastLog.odometer) || 0 : 0,
+            lastCost: lastLog ? Number(lastLog.totalCost) || 0 : 0,
+            lastDate: lastLog ? String(lastLog.date).slice(0, 10) : "",
+            updatedAt: now.toISOString(),
+          },
+        };
+      }
+
+      let _lastFbWidgetSig = "";
+      function syncFirebaseWidgetSummary(force) {
+        if (STATE.dataSource !== "firebase" || !STATE.fbUrl) return;
+        const built = buildLocalWidgetSummary();
+        const sigObj = Object.assign({}, built.data, { updatedAt: "" });
+        const sig = built.carId + ":" + JSON.stringify(sigObj);
+        if (!force && sig === _lastFbWidgetSig) return;
+        _lastFbWidgetSig = sig;
+        fbRequest("PUT", "widgetSummary/" + fbSeg(built.carId), { data: built.data }).catch(() => {});
+      }
+
       function copyKwgtUrl() {
-        if (!STATE.sheetId) {
-          toast("กรุณาเชื่อมต่อ Google Sheet ก่อนคัดลอกลิงก์สำหรับ KWGT");
+        let url = "";
+        if (STATE.dataSource === "firebase") {
+          if (!STATE.fbUrl) {
+            toast("กรุณาเชื่อมต่อ Firebase ก่อนคัดลอกลิงก์สำหรับ KWGT");
+            return;
+          }
+          syncFirebaseWidgetSummary(true);
+          const carId = STATE.activeCarId || (STATE.cars[0] && STATE.cars[0].id) || "default";
+          url = fbBuildUrl("widgetSummary/" + fbSeg(carId), { url: STATE.fbUrl, auth: STATE.fbAuth });
+        } else if (STATE.dataSource === "sheet") {
+          if (!STATE.sheetId) {
+            toast("กรุณาเชื่อมต่อ Google Sheet ก่อนคัดลอกลิงก์สำหรับ KWGT");
+            return;
+          }
+          url = `${API_URL}?action=getWidgetSummary&sheetId=${encodeURIComponent(STATE.sheetId)}&carId=${encodeURIComponent(STATE.activeCarId || "")}`;
+        } else {
+          toast("กรุณาเชื่อมต่อฐานข้อมูล (Google Sheet หรือ Firebase) ก่อนคัดลอกลิงก์สำหรับ KWGT");
           return;
         }
-        const url = `${API_URL}?action=getWidgetSummary&sheetId=${encodeURIComponent(STATE.sheetId)}&carId=${encodeURIComponent(STATE.activeCarId || "")}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(() => toast("คัดลอก URL สำหรับ KWGT แล้ว")).catch(() => prompt("คัดลอก URL นี้ไปใช้ใน KWGT:", url));
+          navigator.clipboard.writeText(url).then(() => toast("คัดลอก URL สำหรับ KWGT แล้ว (" + (STATE.dataSource === "firebase" ? "Firebase" : "Google Sheet") + ")")).catch(() => prompt("คัดลอก URL นี้ไปใช้ใน KWGT:", url));
         } else {
           prompt("คัดลอก URL นี้ไปใช้ใน KWGT:", url);
         }
@@ -5455,7 +5566,7 @@
     <path d="${arcPath(-60, 0)}" stroke="var(--good)" stroke-width="14" fill="none" stroke-linecap="round"/>
     ${
       value != null
-        ? `<line x1="${cx}" y1="${cy}" x2="${needleX}" y2="${needleY}" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round"/>
+        ? `<line class="gauge-needle" data-angle="${angle}" x1="${cx}" y1="${cy}" x2="${needleX}" y2="${needleY}" style="transform-origin:${cx}px ${cy}px" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round"/>
     <circle cx="${cx}" cy="${cy}" r="6" fill="var(--text)"/>`
         : ""
     }
@@ -5511,9 +5622,11 @@
         // ให้ renderMainLogs() เป็นคนดูแลการ์ดใบนี้แทนที่เดียว (กรองตามเดือน)
         // เพื่อไม่ให้เขียนทับกัน จึงย้าย logic ไปรวมไว้ที่ renderMainLogs()
         renderMainLogs();
+        syncFirebaseWidgetSummary();
       }
 
       function renderFuelTankBar(car, logs) {
+        STATE._heroFuelPct = null;
         const divider = document.getElementById("fuelTankDivider");
         const row = document.getElementById("fuelTankRow");
         const tankSize = car ? Number(car.tankSize) || 0 : 0;
@@ -5550,6 +5663,7 @@
         }
 
         const pct = Math.max(0, Math.min(100, latest.remainingPercent));
+        STATE._heroFuelPct = pct;
         fill.style.width = pct + "%";
         fill.className =
           "fuel-tank-bar-fill " +
@@ -6047,6 +6161,22 @@
       function recalcFill() {
         if (STATE.fillMode === "money") calcFromMoney();
         else calcFromLiters();
+      }
+
+      function handleLogEnter(e) {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const cost = Number(document.getElementById("logTotalCost").value);
+        const odo = Number(document.getElementById("logOdometer").value);
+        if (cost > 0 && odo > 0) {
+          const btn = document.getElementById("submitLogBtn");
+          if (btn && btn.disabled) return;
+          submitLog();
+        } else if (!cost && e.target && e.target.id === "logOdometer") {
+          document.getElementById("logTotalCost").focus();
+        } else if (!odo && e.target && e.target.id === "logTotalCost") {
+          document.getElementById("logOdometer").focus();
+        }
       }
 
       async function submitLog() {
@@ -7306,6 +7436,93 @@
             barEl.style.background = "var(--accent)";
           }
         }
+        const recentKmlLogs = carLogs.filter((l) => l.kml != null);
+        const latestGaugeKml = recentKmlLogs.length ? Number(recentKmlLogs[recentKmlLogs.length - 1].kml) : null;
+        STATE._heroNums = {
+          cost,
+          walletPct: prevCost > 0 ? Math.round((cost / prevCost) * 100) : null,
+          walletBarPct: prevCost > 0 ? Math.min(100, Math.round((cost / prevCost) * 100)) : (cost > 0 ? 100 : 0),
+          avgFill: monthLogs.length ? avgFill : null,
+          maxFill: maxFill > 0 ? maxFill : null,
+          costKm: dist > 0 ? cost / dist : null,
+          effVal: monthKml > 0 ? monthKml : latestGaugeKml,
+          effDecimals: monthKml > 0 ? 1 : 2,
+          latestKml: latestGaugeKml,
+          fuelPct: STATE._heroFuelPct ?? null,
+          dist,
+          fills: monthLogs.length,
+          liters: liters > 0 ? liters : null,
+        };
+        const activeSlide = Number(localStorage.getItem("ff_hero_slide") || 0) === 1 ? 1 : 0;
+        playHeroAnimations(activeSlide);
+      }
+
+      function animateCount(el, target, opts) {
+        if (!el || target == null || isNaN(target)) return;
+        if (el._animRaf) cancelAnimationFrame(el._animRaf);
+        const { decimals = 0, suffixHtml = "", duration = 400, isInt = false } = opts || {};
+        const start = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const cur = target * eased;
+          const txt = isInt ? String(Math.round(cur)) : (decimals > 0 ? fmt(cur, decimals) : fmt(cur));
+          el.innerHTML = txt + suffixHtml;
+          if (t < 1) el._animRaf = requestAnimationFrame(step);
+          else el._animRaf = 0;
+        };
+        el._animRaf = requestAnimationFrame(step);
+      }
+
+      function animateBar(el, pct) {
+        if (!el || pct == null) return;
+        const prev = el.style.transition;
+        el.style.transition = "none";
+        el.style.width = "0%";
+        void el.getBoundingClientRect();
+        el.style.transition = prev || "";
+        requestAnimationFrame(() => {
+          el.style.width = pct + "%";
+        });
+      }
+
+      function playHeroAnimations(slideIdx) {
+        const n = STATE._heroNums;
+        if (!n) return;
+        const slideEl = document.querySelector(`.hero-slide[data-slide="${slideIdx}"]`);
+        if (slideIdx === 0) {
+          if (slideEl) {
+            slideEl.classList.remove("is-animating");
+            void slideEl.offsetWidth;
+            slideEl.classList.add("is-animating");
+          }
+          animateCount($id("homeCost"), n.cost, { decimals: 0, suffixHtml: "<small> ฿</small>", duration: 380 });
+          animateBar($id("walletBarFill"), n.walletBarPct);
+          if (n.walletPct != null) animateCount($id("walletPacePct"), n.walletPct, { isInt: true, suffixHtml: "%", duration: 420 });
+          animateCount($id("walletAvgFill"), n.avgFill, { decimals: 0, suffixHtml: "<small> ฿</small>", duration: 400 });
+          animateCount($id("walletMaxFill"), n.maxFill, { decimals: 0, suffixHtml: "<small> ฿</small>", duration: 420 });
+          animateCount($id("homeCostKm"), n.costKm, { decimals: 2, suffixHtml: "<small> ฿</small>", duration: 420 });
+        } else {
+          animateCount($id("heroEffValue"), n.effVal, { decimals: n.effDecimals, suffixHtml: "<small> กม./ล.</small>", duration: 400 });
+          animateCount($id("gaugeValue"), n.latestKml, { decimals: 2, duration: 520 });
+          const needle = document.querySelector("#gaugeSvgHolder .gauge-needle");
+          if (needle) {
+            const ang = Number(needle.getAttribute("data-angle") || -180);
+            const prevTrans = needle.style.transition;
+            needle.style.transition = "none";
+            needle.style.transform = `rotate(${-180 - ang}deg)`;
+            void needle.getBoundingClientRect();
+            needle.style.transition = prevTrans || "";
+            needle.style.transform = "rotate(0deg)";
+          }
+          if (n.fuelPct != null) {
+            animateBar($id("fuelBarFill"), n.fuelPct);
+            animateCount($id("fuelPctText"), n.fuelPct, { decimals: 0, suffixHtml: "%", duration: 460 });
+          }
+          animateCount($id("homeDistance"), n.dist, { decimals: 0, suffixHtml: "<small> กม.</small>", duration: 420 });
+          animateCount($id("homeFills"), n.fills, { isInt: true, suffixHtml: "<small> ครั้ง</small>", duration: 360 });
+          animateCount($id("fuelTotalLiters"), n.liters, { decimals: 1, suffixHtml: "<small> ล.</small>", duration: 420 });
+        }
       }
 
       function goHeroSlide(idx) {
@@ -7352,12 +7569,15 @@
         }, { passive: true });
       }
 
-      function updateHeroDots(idx) {
+      function updateHeroDots(idx, skipAnim) {
         const safeIdx = idx === 1 ? 1 : 0;
+        const changed = STATE._lastHeroIdx !== undefined && STATE._lastHeroIdx !== safeIdx;
+        STATE._lastHeroIdx = safeIdx;
         localStorage.setItem("ff_hero_slide", String(safeIdx));
         document.querySelectorAll(".hero-dot").forEach((d, i) => {
           d.classList.toggle("active", i === safeIdx);
         });
+        if (changed && !skipAnim) playHeroAnimations(safeIdx);
       }
 
       function restoreHeroSlide() {
@@ -7368,7 +7588,7 @@
         if (el && el.clientWidth) {
           el.scrollLeft = safeIdx * el.clientWidth;
         }
-        updateHeroDots(safeIdx);
+        updateHeroDots(safeIdx, true);
       }
 
       // 3. ฟังก์ชันเหตุการณ์ตอนกดเปลี่ยนเดือนที่ดรอปดาวน์หน้าหลัก

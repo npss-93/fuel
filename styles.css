@@ -454,52 +454,89 @@ main {
   align-items: center;
   justify-content: center;
   color: #181000;
-  border: 4px solid var(--bg);
+  border: 2px solid var(--bg);
   cursor: pointer;
-  box-shadow: 0 0px 10px var(--accent);
+  box-shadow: none;
   transition:
-    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background 0.35s ease,
-    color 0.3s ease,
-    box-shadow 0.35s ease;
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
 }
-/* วาดเครื่องหมาย + ด้วย CSS แทนตัวอักษร ＋ เพื่อให้จุดศูนย์กลางแม่นยำ
-         ป้องกันอาการ "เบี้ยว" ตอนหมุน ซึ่งเกิดจากกล่องตัวอักษรของฟอนต์ที่ไม่ได้จัดกึ่งกลางสนิท */
-.nav-fab::before,
-.nav-fab::after {
-  content: "";
+@keyframes navFabBounce {
+  0%, 70%, 100% { transform: translateY(0) scale(1); }
+  85% { transform: translateY(-2px) scale(1.02); }
+}
+.nav-fab:not(.is-open) {
+  animation: navFabBounce 3.6s ease-in-out infinite;
+}
+.nav-fab:not(.is-open):active {
+  animation: none;
+}
+/* ไอคอนตู้ปั๊มน้ำมัน (.fab-pump-svg) และไอคอนปิด (.fab-close-svg)
+   หมุน/สลับเฉพาะไอคอนด้านใน ไม่หมุนวงกลมด้านนอก */
+.nav-fab .fab-pump-svg,
+.nav-fab .fab-close-svg {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  background: currentColor;
-  border-radius: 2px;
-  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  transition:
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.22s ease;
 }
-.nav-fab::before {
-  width: 2.5px;
-  height: 20px;
+.nav-fab .fab-pump-svg {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.22));
 }
-.nav-fab::after {
-  width: 20px;
-  height: 2.5px;
+@keyframes pumpNozzleBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(-1.2px) rotate(-4deg); }
+  70% { transform: translateY(0.3px) rotate(1.5deg); }
+}
+@keyframes pumpMeterPulse {
+  0%, 100% { opacity: 0.55; transform: scaleX(0.85); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+.nav-fab:not(.is-open) .fab-pump-nozzle {
+  transform-origin: 15px 11px;
+  animation: pumpNozzleBob 2.8s ease-in-out infinite;
+}
+.nav-fab:not(.is-open) .fab-pump-meter {
+  transform-origin: 6.9px 7.4px;
+  animation: pumpMeterPulse 2.2s ease-in-out infinite;
+}
+.nav-fab .fab-close-svg {
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  transform: scale(0.5) rotate(-90deg);
 }
 .nav-fab:active {
-  transform: scale(0.9) rotate(90deg);
+  transform: scale(0.92);
+}
+.nav-fab:not(.is-open):active .fab-pump-svg {
+  transform: scale(0.92) rotate(-6deg);
+}
+.nav-fab:not(.is-open):active .fab-pump-nozzle {
+  transform: translateY(-2px) rotate(-12deg);
 }
 .nav-fab.is-open {
-  transform: rotate(135deg);
   background: #ed5a5d;
-  background: radial-gradient(
-    circle,
-    rgba(237, 90, 93, 1) 0%,
-    rgba(232, 81, 81, 1) 50%,
-    rgba(252, 33, 33, 1) 100%
-  );
   color: #f5f5f5;
-  box-shadow: 0 0px 10px rgba(230, 102, 102);
+  box-shadow: none;
+}
+.nav-fab.is-open .fab-pump-svg {
+  opacity: 0;
+  transform: scale(0.45) rotate(18deg);
+}
+.nav-fab.is-open .fab-close-svg {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
 }
 .nav-fab.is-open:active {
-  transform: rotate(135deg) scale(0.9);
+  transform: scale(0.92);
 }
 .bottom-nav-inner.nav-locked .nav-btn {
   opacity: 0.35;
@@ -3465,26 +3502,17 @@ canvas {
   align-self: flex-start;
   margin: -14px 10px 0;
   z-index: 3;
-  border: 2.5px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border: 2px solid color-mix(in srgb, var(--text) 18%, transparent);
   outline: none;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   box-shadow: none;
 }
-.nav-fab::before {
-  width: 2.8px;
-  height: 20px;
-  box-shadow: none;
-}
-.nav-fab::after {
-  width: 20px;
-  height: 2.8px;
-  box-shadow: none;
-}
 .nav-fab:active {
-  transform: scale(0.92) rotate(90deg);
+  transform: scale(0.92);
   box-shadow: none;
 }
 .nav-fab.is-open {
+  background: #ed5a5d;
   box-shadow: none;
   border-color: rgba(255, 255, 255, 0.25);
 }
@@ -5119,4 +5147,42 @@ body {
 #ptCoordStatus.is-ok {
   color: var(--accent);
   font-weight: 500;
+}
+
+/* ============ Wallet Hero Animations ============ */
+.hero-slide-icon .wallet-bill {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.hero-slide.is-animating .hero-slide-icon .wallet-bill-1 {
+  animation: walletBillOut1 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.hero-slide.is-animating .hero-slide-icon .wallet-bill-2 {
+  animation: walletBillOut2 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+.hero-slide.is-animating .hero-slide-icon .wallet-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: walletBodyPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes walletBillOut1 {
+  0% { opacity: 0; transform: translate(0, 8px) rotate(0deg); }
+  22% { opacity: 1; transform: translate(-2px, -3px) rotate(-8deg); }
+  65% { opacity: 1; transform: translate(-4px, -9px) rotate(-12deg); }
+  100% { opacity: 0; transform: translate(-6px, -15px) rotate(-16deg); }
+}
+@keyframes walletBillOut2 {
+  0% { opacity: 0; transform: translate(0, 8px) rotate(0deg); }
+  25% { opacity: 1; transform: translate(2px, -4px) rotate(8deg); }
+  70% { opacity: 1; transform: translate(4px, -10px) rotate(13deg); }
+  100% { opacity: 0; transform: translate(6px, -16px) rotate(17deg); }
+}
+@keyframes walletBodyPop {
+  0% { transform: scale(0.95); }
+  45% { transform: scale(1.05, 0.96); }
+  100% { transform: scale(1); }
+}
+.gauge-needle {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
