@@ -962,7 +962,6 @@
         <section class="view" data-view="settings" id="view-settings">
           <div class="stats-header-row" style="margin-top: 4px">
             <div class="section-title">ตั้งค่า</div>
-            <span class="pill accent mono">V3.0</span>
           </div>
 
           <div class="settings-grid">
@@ -8305,8 +8304,8 @@
         const { decimals = 0, suffixHtml = "", duration = 760, isInt = false, fromRatio = 0.75 } = opts || {};
         const fromVal = target * fromRatio;
         const initTxt = isInt ? String(Math.round(fromVal)) : (decimals > 0 ? fmt(fromVal, decimals) : fmt(fromVal));
-        el.innerHTML = initTxt + suffixHtml;
-        const textNode = el.firstChild;
+        el.innerHTML = `<span>${initTxt}</span>${suffixHtml}`;
+        const textNode = el.firstChild && el.firstChild.firstChild;
         const start = performance.now();
         const step = (now) => {
           const t = Math.min(1, (now - start) / duration);
