@@ -1,6 +1,6 @@
 // Service worker แบบง่าย: ให้ติดตั้งเป็นแอปได้ + เปิดได้แม้ออฟไลน์ (เฉพาะไฟล์ของแอปเอง)
 // ใช้ network-first จึงได้เวอร์ชันล่าสุดเสมอเมื่อออนไลน์ ไม่ต้องล้างแคชเองหลังอัปเดตโค้ด
-const CACHE = "fullfuel-v3";
+const CACHE = "fullfuel-v3.1";
 const SHELL = [
   "./",
   "./index.html",
@@ -21,6 +21,9 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
   );
+});
+self.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 self.addEventListener("fetch", (e) => {
   const req = e.request;

@@ -503,7 +503,7 @@
                 <!-- Transaction Ledger: รายการเติมน้ำมันล่าสุดอยู่ล่างสุด -->
                 <div class="section-title home-logs-title" style="margin-top: 16px">
                   <span>รายการล่าสุด</span>
-                  <span class="link" onclick="openView('stats')">ดูทั้งหมด</span>
+                  <span class="link" onclick="openHistoryTab()">ดูทั้งหมด</span>
                 </div>
                 <div class="card ledger-card" id="recentLogsCard">
                   <div class="empty-state">
@@ -529,9 +529,10 @@
           </div>
 
           <!-- 1) Essential Quick-Entry Card: Amount + Odometer (fits 1 screen, zero scroll) -->
+          <form id="logEntryForm" onsubmit="return handleLogFormSubmit(event)" novalidate>
           <div class="expense-amount-hero">
             <div class="expense-amount-head">
-              <span style="font-size: 12px; font-weight: 700; color: var(--text-muted)">กรอกยอดเงิน &amp; เลขไมล์</span>
+              <span id="expenseAmountTitle" style="font-size: 12px; font-weight: 700; color: var(--text-muted)">กรอกยอดเงิน &amp; เลขไมล์</span>
               <div class="segmented">
                 <button
                   type="button"
@@ -562,7 +563,7 @@
                     step="1"
                     placeholder="0"
                     id="logTotalCost"
-                    enterkeyhint="done"
+                    enterkeyhint="send"
                     oninput="calcFromMoney(); syncQuickLogChips();"
                     onkeydown="handleLogEnter(event)"
                   />
@@ -579,7 +580,9 @@
                     step="0.01"
                     placeholder="0.00"
                     id="logLiters"
+                    enterkeyhint="send"
                     oninput="calcFromLiters(); syncQuickLogChips();"
+                    onkeydown="handleLogEnter(event)"
                   />
                   <span class="suffix">ล.</span>
                 </div>
@@ -588,8 +591,8 @@
 
             <div class="field" style="margin: 12px 0 0">
               <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 5px">
-                <label style="margin: 0">เลขไมล์ปัจจุบัน (Odometer)</label>
-                <span class="hint" id="prevOdoHint" style="margin: 0; font-size: 11px">ครั้งก่อน: --</span>
+                <label style="margin: 0; white-space: nowrap">เลขไมล์ปัจจุบัน</label>
+                <span class="hint" id="prevOdoHint" style="margin: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">เดิม: --</span>
               </div>
               <div class="input-group">
                 <input
@@ -599,37 +602,36 @@
                   step="1"
                   placeholder="กรอกเลขไมล์"
                   id="logOdometer"
-                  enterkeyhint="done"
+                  enterkeyhint="send"
                   onkeydown="handleLogEnter(event)"
                 />
                 <span class="suffix">กม.</span>
               </div>
             </div>
-          </div>
 
-          <!-- 2) เติมเต็มถัง & โน้ต (อยู่นอกการ์ดยอดเงิน) -->
-          <div class="expense-group-card log-extra-card">
-            <div class="expense-group-row">
-              <div class="toggle-row">
-                <div>
-                  <div class="tl">เติมเต็มถัง</div>
-                </div>
+            <div class="hero-quick-extras">
+              <div class="hero-full-row">
+                <span class="tl" style="font-size: 13px; font-weight: 600">เติมเต็มถัง</span>
                 <label class="switch"
                   ><input type="checkbox" id="logIsFull" checked /><span
                     class="slider"
                   ></span
                 ></label>
               </div>
+              <button type="button" class="hero-note-btn" id="logNoteToggleBtn" onclick="toggleLogNoteInput()">
+                <i class="fas fa-pen-nib"></i>
+                <span>เพิ่มโน๊ต</span>
+              </button>
             </div>
-            <div class="expense-group-row">
-              <div class="field" style="margin: 0">
-                <input
-                  class="input"
-                  type="text"
-                  id="logNote"
-                  placeholder="📝 โน้ต / บันทึกช่วยจำ (ไม่บังคับ)"
-                />
-              </div>
+            <div id="logNoteWrap" style="display: none; margin-top: 10px">
+              <input
+                class="input"
+                type="text"
+                id="logNote"
+                enterkeyhint="go"
+                onkeydown="handleLogEnter(event)"
+                placeholder="📝 โน้ต / บันทึกช่วยจำ (ไม่บังคับ)"
+              />
             </div>
           </div>
 
@@ -713,8 +715,8 @@
                 ยกเลิก
               </button>
               <button
+                type="submit"
                 class="btn btn-primary btn-morph"
-                onclick="submitLog()"
                 id="submitLogBtn"
               >
                 <span class="btn-spinner" id="submitLogSpinner"></span>
@@ -734,6 +736,7 @@
               </button>
             </div>
           </div>
+          </form>
         </section>
 
         <!-- ============ CARS VIEW ============ -->
@@ -883,6 +886,11 @@
                   <span>2 เดือนล่าสุด</span>
                 </button>
               </div>
+              <div class="compare-picker-bar">
+                <select class="select" id="compareYearSelect" onchange="onCompareYearChange()" aria-label="เลือกปี"></select>
+                <select class="select" id="compareMonthSelect" aria-label="เลือกเดือน"></select>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addSelectedCompareMonth()">+ เพิ่ม</button>
+              </div>
               <div class="quick-chips" id="compareMonthChips"></div>
               <div id="compareEmptyHint" class="hint" style="display: none; text-align: center; margin: 10px 0">
                 แตะเลือกเดือนด้านบนอย่างน้อย 2 เดือนเพื่อเปรียบเทียบ
@@ -920,13 +928,33 @@
                 <button type="button" class="quick-chip" data-full="full" onclick="onLogFullFilterChange('full')">เฉพาะเต็มถัง</button>
                 <button type="button" class="quick-chip" data-full="partial" onclick="onLogFullFilterChange('partial')">ไม่เต็มถัง</button>
               </div>
+              <div class="history-date-filters">
+                <select class="select" id="logHistoryMonthSelect" onchange="onLogHistoryDateFilterChange()" aria-label="เลือกเดือน">
+                  <option value="all">ทุกเดือน</option>
+                  <option value="01">มกราคม</option>
+                  <option value="02">กุมภาพันธ์</option>
+                  <option value="03">มีนาคม</option>
+                  <option value="04">เมษายน</option>
+                  <option value="05">พฤษภาคม</option>
+                  <option value="06">มิถุนายน</option>
+                  <option value="07">กรกฎาคม</option>
+                  <option value="08">สิงหาคม</option>
+                  <option value="09">กันยายน</option>
+                  <option value="10">ตุลาคม</option>
+                  <option value="11">พฤศจิกายน</option>
+                  <option value="12">ธันวาคม</option>
+                </select>
+                <select class="select" id="logHistoryYearSelect" onchange="onLogHistoryDateFilterChange()" aria-label="เลือกปี">
+                  <option value="all">ทุกปี</option>
+                </select>
+              </div>
             </div>
 
             <div class="section-title" id="allLogsSection" style="margin-top: 4px">
               ประวัติการเติม
               <span class="count-badge" id="logFilterCount"></span>
             </div>
-            <div class="card" id="allLogsCard"></div>
+            <div class="card ledger-card" id="allLogsCard"></div>
           </div>
         </section>
 
@@ -1113,7 +1141,7 @@
               <div class="section-title">เกี่ยวกับ</div>
               <div class="card">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px">
-                  <span style="font-weight: 700; font-size: 15px">Full Fuel V3.0</span>
+                  <span style="font-weight: 700; font-size: 15px">Full Fuel V3.1</span>
                   <span class="pill good">PWA Ready</span>
                 </div>
                 <div class="ts" style="color: var(--text-muted); font-size: 12.5px; line-height: 1.6">
@@ -1121,18 +1149,31 @@
                 </div>
                 <details style="margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px">
                   <summary style="cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent)">
-                    ✨ สรุปรายการอัปเดตทั้งหมดใน V3.0
+                    ✨ สรุปรายการอัปเดตทั้งหมดใน V3.1
                   </summary>
                   <ul style="margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--text-muted); line-height: 1.65">
+                    <li><b>V3.1 ล่าสุด:</b> เอฟเฟกต์ดูดลงถังขยะ macOS Genie + ปุ่มกู้คืนจากถังขยะพร้อมวงแหวนนับถอยหลัง, แอนิเมชันยุบเข้า-ออกปุ่มตู้ปั๊มน้ำมันพร้อมเขย่าดูด, บันทึกทันทีด้วย Enter/ถัดไปบน Android (ไม่สนลำดับช่อง), การ์ดประวัติ 3 เลเยอร์, ตัวกรองเดือน/ปีแยกในแท็บประวัติ &amp; เปรียบเทียบ, ปุ่มคืนค่าโรงงาน และอัปเดต PWA อัตโนมัติ</li>
                     <li><b>UI &amp; Responsive ใหม่ทั้งหมด:</b> ปรับโฉมสไตล์บันทึกรายรับรายจ่าย รองรับหน้าจอมือถือ แท็บเล็ต และคอมพิวเตอร์ พร้อมปรับขนาดฟอนต์และเลย์เอาต์</li>
                     <li><b>หน้าภาพรวม (Hero &amp; กราฟ):</b> การ์ด Hero สลับโหมด Wallet ↔ Gauge แบบ Swipe วนลูป พร้อมแอนิเมชันธนบัตร เข็มเกจ นับตัวเลข และแถบโหลด, ตัวเลือกเดือนแบบ Swipe/แยกเดือน-ปี และกราฟแนวโน้ม 3 โหมด</li>
-                    <li><b>แถบเมนูล่างใหม่:</b> เต็มจอพร้อมไอคอนขยับทุกปุ่ม และปุ่มกลางรูปตู้ปั๊มน้ำมันแบบมีแอนิเมชัน</li>
-                    <li><b>บันทึก &amp; จัดการรายการ:</b> หน้าต่างเติมน้ำมันกรอกไว กด Enter บันทึกทันที, ปัดลงเพื่อปิด, และปัดซ้าย-ขวาเพื่อลบ/แก้ไขสไตล์ Google Messages</li>
-                    <li><b>หน้ารายงาน:</b> แยก 3 แท็บชัดเจน (สรุป &amp; กราฟ, เปรียบเทียบระหว่างเดือนแบบ Scoreboard, ประวัติทั้งหมด)</li>
-                    <li><b>หน้าทริป:</b> ไทม์ไลน์กระชับ เช็คอินทันทีด้วยพิกัด GPS ปัจจุบัน, รับพิกัดที่แชร์จาก Google Maps และ popup จุดแวะแบบ 3 แท็บ</li>
-                    <li><b>ซิงค์ &amp; Android Widget:</b> ซิงค์ข้อมูลระหว่าง Google Sheets ↔ Firebase ครบทั้งรถ ประวัติ ทริป และจุดแวะ พร้อมลิงก์ KWGT Widget ทั้ง 2 ฐานข้อมูล</li>
+                    <li><b>แถบเมนูล่างใหม่:</b> ไอคอน Dashboard 4 ช่อง (ภาพรวม), เส้นทางตัว S (ทริป) และปุ่มกลางรูปตู้ปั๊มน้ำมันแบบมีแอนิเมชัน</li>
+                    <li><b>หน้ารายงาน &amp; ทริป:</b> แยก 3 แท็บชัดเจน, ไทม์ไลน์ทริปกระชับ, เช็คอิน GPS ปัจจุบัน, รับพิกัดที่แชร์จาก Google Maps, ซิงค์ทริประหว่าง Sheets ↔ Firebase และ KWGT Widget ทั้ง 2 ฐานข้อมูล</li>
                   </ul>
                 </details>
+              </div>
+
+              <div class="section-title" style="color: var(--bad)">รีเซ็ตแอป</div>
+              <div class="card">
+                <div class="ts" style="color: var(--text-muted); font-size: 12px; line-height: 1.55; margin-bottom: 10px">
+                  ล้างการตั้งค่าทั้งหมดในเครื่อง ธีม ขนาดหน้าจอ และการเชื่อมต่อฐานข้อมูลกลับเป็นค่าเริ่มต้น (ข้อมูลบน Google Sheet / Firebase จะไม่ถูกลบ)
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm"
+                  style="width: 100%; border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); color: var(--bad)"
+                  onclick="factoryResetApp()"
+                >
+                  <i class="fas fa-rotate-left"></i> คืนค่าโรงงาน
+                </button>
               </div>
             </div>
           </div>
@@ -1156,9 +1197,10 @@
           >
             <span class="ic">
               <svg class="nav-svg nav-svg-home" viewBox="0 0 24 24" fill="none">
-                <path class="svg-home-card" d="M5 9.5C5 7.84 6.34 6.5 8 6.5H16C17.66 6.5 19 7.84 19 9.5V11H5V9.5Z" fill="currentColor" fill-opacity="0.28"/>
-                <rect class="svg-home-body" x="3.5" y="9.5" width="17" height="10" rx="3.2" stroke="currentColor" stroke-width="1.9"/>
-                <circle class="svg-home-dot" cx="16.5" cy="14.5" r="1.4" fill="currentColor"/>
+                <rect class="svg-home-card svg-home-t1" x="3.5" y="3.5" width="7.5" height="9.5" rx="2.2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.85"/>
+                <rect class="svg-home-card svg-home-t2" x="13" y="3.5" width="7.5" height="6" rx="2.2" stroke="currentColor" stroke-width="1.85"/>
+                <rect class="svg-home-card svg-home-t3" x="3.5" y="15" width="7.5" height="5.5" rx="2" stroke="currentColor" stroke-width="1.85"/>
+                <rect class="svg-home-dot svg-home-t4" x="13" y="11.5" width="7.5" height="9" rx="2.2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.85"/>
               </svg>
             </span>
             <span class="nav-lbl">ภาพรวม</span>
@@ -1167,10 +1209,12 @@
           <button class="nav-btn" data-nav="trip" onclick="openView('trip')">
             <span class="ic">
               <svg class="nav-svg nav-svg-trip" viewBox="0 0 24 24" fill="none">
-                <path class="svg-trip-path" d="M5.5 18.5C5.5 15 9.5 15.5 11.5 13C13.5 10.5 10 8 12.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="22"/>
-                <circle cx="5.5" cy="18.5" r="2" fill="currentColor"/>
-                <path class="svg-trip-pin" d="M16.5 3.5C18.71 3.5 20.5 5.29 20.5 7.5C20.5 10.4 16.5 14 16.5 14C16.5 14 12.5 10.4 12.5 7.5C12.5 5.29 14.29 3.5 16.5 3.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/>
-                <circle class="svg-trip-pin" cx="16.5" cy="7.5" r="1.3" fill="currentColor"/>
+                <path class="svg-trip-path" d="M5.5 19.5H11C13.5 19.5 14.8 18.2 14.8 16.5C14.8 14.8 13.5 13.8 11.2 13.8H9.2C7 13.8 5.8 12.5 5.8 10.8C5.8 9.1 7.1 7.8 9.4 7.8H11.5C14.5 7.8 17.5 9.8 17.5 13.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-dasharray="38"/>
+                <circle cx="5.2" cy="19.5" r="2" fill="currentColor"/>
+                <g class="svg-trip-pin">
+                  <path d="M17.5 3C19.71 3 21.5 4.79 21.5 7C21.5 9.95 17.5 13.5 17.5 13.5C17.5 13.5 13.5 9.95 13.5 7C13.5 4.79 15.29 3 17.5 3Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.85"/>
+                  <circle cx="17.5" cy="7" r="1.4" fill="currentColor"/>
+                </g>
               </svg>
             </span>
             <span class="nav-lbl">ทริป</span>
@@ -1709,8 +1753,39 @@
         const enc = new TextEncoder();
         let keyPromise = null;
 
-        const supported = () =>
-          !!(window.crypto && crypto.subtle && window.indexedDB);
+        const hasCrypto = () => !!(window.crypto && crypto.subtle);
+        const supported = () => true; // มี fallback เสมอ ไม่ทิ้งค่าการเชื่อมต่อของลูกค้า
+
+        const getFallbackSecret = () => {
+          let k = localStorage.getItem("ff_k2");
+          if (!k) {
+            const rnd = new Uint8Array(24);
+            if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(rnd);
+            else for (let i = 0; i < rnd.length; i++) rnd[i] = Math.floor(Math.random() * 256);
+            k = toB64(rnd);
+            localStorage.setItem("ff_k2", k);
+          }
+          return k;
+        };
+        const obfEncode = (name, plain) => {
+          const k = enc.encode(getFallbackSecret() + "|" + name);
+          const p = enc.encode(plain);
+          const out = new Uint8Array(p.length);
+          for (let i = 0; i < p.length; i++) out[i] = p[i] ^ k[i % k.length];
+          return "v2:" + toB64(out);
+        };
+        const obfDecode = (name, token) => {
+          try {
+            if (!token.startsWith("v2:")) return null;
+            const k = enc.encode(getFallbackSecret() + "|" + name);
+            const raw = fromB64(token.slice(3));
+            const out = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i++) out[i] = raw[i] ^ k[i % k.length];
+            return new TextDecoder().decode(out);
+          } catch (e) {
+            return null;
+          }
+        };
 
         function openDb() {
           return new Promise((resolve, reject) => {
@@ -1806,12 +1881,19 @@
               localStorage.removeItem(PREFIX + name);
               return true;
             }
-            if (!supported()) return false;
+            if (hasCrypto() && window.indexedDB) {
+              try {
+                localStorage.setItem(PREFIX + name, await encrypt(name, value));
+                return true;
+              } catch (e) {
+                console.warn("AES-GCM/IndexedDB ไม่พร้อม ใช้ตัวสำรองแทน", e);
+              }
+            }
             try {
-              localStorage.setItem(PREFIX + name, await encrypt(name, value));
+              localStorage.setItem(PREFIX + name, obfEncode(name, value));
               return true;
             } catch (e) {
-              console.warn("เข้ารหัสไม่สำเร็จ", e);
+              console.warn("บันทึกไม่สำเร็จ", e);
               return false;
             }
           },
@@ -1819,7 +1901,8 @@
           async get(name) {
             const token = localStorage.getItem(PREFIX + name);
             if (!token) return "";
-            if (!supported()) return null;
+            if (token.startsWith("v2:")) return obfDecode(name, token);
+            if (!hasCrypto() || !window.indexedDB) return null;
             const v = await decrypt(name, token);
             if (v === null) localStorage.removeItem(PREFIX + name);
             return v;
@@ -1840,7 +1923,7 @@
         if (tagKey && value && ok) localStorage.setItem(tagKey, newId());
         if (value && !ok && !secureWarned) {
           secureWarned = true;
-          toast("เบราว์เซอร์นี้เก็บข้อมูลแบบเข้ารหัสไม่ได้ (ต้องเปิดผ่าน HTTPS) จึงไม่บันทึกการเชื่อมต่อไว้ ต้องกรอกใหม่ทุกครั้งที่เปิดแอป");
+          toast("เบราว์เซอร์นี้บันทึกข้อมูลลงเครื่องไม่ได้");
         }
         return ok;
       }
@@ -1882,7 +1965,7 @@
         // ลบสแนปช็อตรุ่นเก่าที่เคยเก็บ Sheet ID/URL เป็นข้อความธรรมดา
         localStorage.removeItem("ff_snapshot_v1");
         if (lost.length)
-          toast("ข้อมูลการเชื่อมต่อที่เข้ารหัสไว้อ่านไม่ได้ (อาจถูกล้างข้อมูลเบราว์เซอร์บางส่วน) กรุณาเชื่อมต่อใหม่");
+          toast("ข้อมูลเชื่อมต่อเดิมอ่านไม่ได้ กรุณาเชื่อมต่อใหม่");
       }
 
       // ---------------- State ----------------
@@ -1918,6 +2001,8 @@
         logPage: 1,
         logSearchQuery: "",
         logMonthFilterVal: "all",
+        logHistoryYear: "all",
+        logHistoryMonth: "all",
         mainMonth: new Date().toISOString().substring(0, 7),
         editingLogId: null,
         logPreviousView: "home",
@@ -2246,7 +2331,7 @@
 
         if (!isDataConnected()) {
           openView("settings");
-          toast('เลือกและเชื่อมต่อแหล่งเก็บข้อมูลก่อนเริ่มใช้งาน ดูช่อง "แหล่งเก็บข้อมูล"');
+          toast("กรุณาเชื่อมต่อแหล่งเก็บข้อมูลก่อน");
           return;
         }
         bootstrap(false);
@@ -2264,6 +2349,18 @@
         document.querySelectorAll("#uiScaleSeg button").forEach((b) => {
           b.classList.toggle("active", b.dataset.scale === STATE.uiScale);
         });
+      }
+
+      async function factoryResetApp() {
+        const ok = await askConfirm(
+          "การตั้งค่าทั้งหมด ธีม ขนาดหน้าจอ และการเชื่อมต่อในเครื่องนี้จะถูกล้างกลับเป็นค่าเริ่มต้น (ข้อมูลบน Google Sheet และ Firebase จะไม่ถูกลบ)",
+          { title: "คืนค่าโรงงาน?", ok: "คืนค่าโรงงาน", danger: true }
+        );
+        if (!ok) return;
+        try { localStorage.clear(); } catch (e) {}
+        try { if (window.indexedDB) indexedDB.deleteDatabase("ff_secure"); } catch (e) {}
+        toast("คืนค่าโรงงานแล้ว");
+        setTimeout(() => location.reload(), 550);
       }
 
       function refreshAppData() {
@@ -2339,7 +2436,7 @@
           }
           url = `${API_URL}?action=getWidgetSummary&sheetId=${encodeURIComponent(STATE.sheetId)}&carId=${encodeURIComponent(STATE.activeCarId || "")}`;
         } else {
-          toast("กรุณาเชื่อมต่อฐานข้อมูล (Google Sheet หรือ Firebase) ก่อนคัดลอกลิงก์สำหรับ KWGT");
+          toast("กรุณาเชื่อมต่อฐานข้อมูลก่อน");
           return;
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2972,20 +3069,42 @@
           if (logView) logView.scrollTop = 0;
         };
 
-        // ถ้ากำลังปิด "หน้าบันทึกการเติมน้ำมัน" (ชีทเลื่อนขึ้นมา) ให้เล่น
-        // แอนิเมชัน slide ลงก่อน แล้วค่อยสลับหน้าจริง ๆ
+        const isOpeningLog = name === "log" && currentName !== "log";
         const isClosingLog = isLogActive && name !== "log";
 
-        // คืนค่าเป็น Promise เสมอ เพื่อให้โค้ดที่เรียกใช้ (เช่น popup บันทึกสำเร็จ)
-        // รอให้ชีทนี้ "ปิดเสร็จจริง ๆ" ก่อนค่อยเปิด popup ซ้อน ป้องกันเห็นภาพซ้อนกันแว๊บนึง
         return new Promise((resolve) => {
-          if (isClosingLog) {
-            logView.classList.add("closing");
+          if (isClosingLog && logView && typeof snapshotElToCanvas === "function") {
+            if (logView._sheetAnim) { try { logView._sheetAnim.cancel(); } catch (e) {} }
+            const rect = logView.getBoundingClientRect();
+            const pt = getNavFabTargetPoint();
+            const { off } = snapshotElToCanvas(logView, rect, { isSheet: true });
+            logView.style.visibility = "hidden";
+            logView.style.transform = "";
+            logView.style.transition = "";
+            logView.style.willChange = "";
             setLogSheetOpen(false);
-            setTimeout(() => {
+            document.body.classList.add("log-sheet-closing");
+            playGenieToPoint(pt.x, pt.y, off, rect, false, 440, null, "is-sheet-genie").then(() => {
+              document.body.classList.remove("log-sheet-closing");
               applyView();
+              logView.style.visibility = "";
               resolve();
-            }, 260);
+            });
+          } else if (isOpeningLog && logView) {
+            if (logView._sheetAnim) { try { logView._sheetAnim.cancel(); } catch (e) {} }
+            applyView();
+            const anim = logView.animate(
+              [
+                { transform: "translate3d(0, 110px, 0)", opacity: 0 },
+                { transform: "translate3d(0, 0, 0)", opacity: 1 },
+              ],
+              { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+            logView._sheetAnim = anim;
+            anim.onfinish = () => {
+              logView._sheetAnim = null;
+              resolve();
+            };
           } else {
             applyView();
             resolve();
@@ -3019,6 +3138,7 @@
       // ปิดชีทเพิ่มรายการ แล้วกลับไปหน้าที่เปิดชีทนี้ขึ้นมา
       function closeLogSheet() {
         STATE.editingLogId = null;
+        releaseHeldGmSwipe();
         openView(STATE.logPreviousView || "home");
       }
 
@@ -3068,25 +3188,14 @@
           if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
           const threshold = (sheetH || sheet.offsetHeight || 400) * 0.35;
           if (curDy > threshold) {
-            const targetY = (sheetH || sheet.offsetHeight || 500) + 40;
-            sheet.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
-            sheet.style.transform = `translate3d(0, ${targetY}px, 0)`;
+            sheet.style.animation = "none";
+            sheet.style.transition = "";
+            sheet.style.willChange = "";
             if (backdrop) {
-              backdrop.style.transition = "opacity 0.22s ease";
-              backdrop.style.opacity = "0";
+              backdrop.style.transition = "";
+              backdrop.style.opacity = "";
             }
-            setTimeout(() => {
-              sheet.classList.remove("active", "closing");
-              sheet.style.animation = "";
-              sheet.style.transition = "";
-              sheet.style.transform = "";
-              sheet.style.willChange = "";
-              if (backdrop) {
-                backdrop.style.transition = "";
-                backdrop.style.opacity = "";
-              }
-              closeLogSheet();
-            }, 240);
+            closeLogSheet();
           } else {
             sheet.style.transition = "transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)";
             sheet.style.transform = "translate3d(0, 0, 0)";
@@ -3290,16 +3399,59 @@
           sheet.classList.remove("closing");
           sheet.style.animation = "";
         }, 220);
+        if (overlayId === "pointModalOverlay" || overlayId === "tripModalOverlay") {
+          releaseHeldGmSwipe();
+        }
       }
 
       // ---------------- Toast ----------------
       let toastTimer;
-      function toast(msg) {
+      function toast(msg, opts) {
         const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+        const raw = String(msg || "").trim();
+        const isBad = /ไม่สำเร็จ|ไม่ได้|ไม่พบ|ปฏิเสธ|error|⚠️|❌|ลบ/i.test(raw) && !/กู้คืน/i.test(raw);
+        const isWarn = !isBad && /กรุณา|ตรวจสอบ|ยังไม่มี|ยังไม่ได้/i.test(raw);
+        const isGood = !isBad && !isWarn && /สำเร็จ|เรียบร้อย|กู้คืน|คัดลอก|บันทึก|เช็คอิน|แล้ว|✅/i.test(raw);
+        const isDel = /^ลบ/.test(raw);
+        el.classList.remove("is-good", "is-bad", "is-warn", "has-action");
+        if (isBad) el.classList.add("is-bad");
+        else if (isWarn) el.classList.add("is-warn");
+        else if (isGood) el.classList.add("is-good");
+
+        const iconHtml = isDel
+          ? '<i class="fas fa-trash-alt"></i>'
+          : isBad
+            ? '<i class="fas fa-exclamation"></i>'
+            : isWarn
+              ? '<i class="fas fa-info"></i>'
+              : isGood
+                ? '<i class="fas fa-check"></i>'
+                : '<i class="fas fa-bolt"></i>';
+        const cleanMsg = raw.replace(/^[✅⚠️❌📋⚡🔄]\s*/, "");
+
+        if (opts && typeof opts.onAction === "function") {
+          el.classList.add("has-action");
+          el.innerHTML = `<span class="toast-ic">${iconHtml}</span><span class="toast-msg">${escapeHtml(cleanMsg)}</span><button type="button" class="toast-undo-btn">${escapeHtml(opts.actionLabel || "ย้อนกลับ")}</button>`;
+          const btn = el.querySelector(".toast-undo-btn");
+          if (btn) {
+            btn.onclick = async () => {
+              clearTimeout(toastTimer);
+              el.classList.remove("show", "has-action");
+              try {
+                await opts.onAction();
+              } catch (e) {
+                toast("กู้คืนไม่สำเร็จ: " + friendlyErrorMessage(e));
+              }
+            };
+          }
+          el.classList.add("show");
+          toastTimer = setTimeout(() => el.classList.remove("show", "has-action"), opts.duration || 6500);
+          return;
+        }
+        el.innerHTML = `<span class="toast-ic">${iconHtml}</span><span class="toast-msg">${escapeHtml(cleanMsg)}</span>`;
+        el.classList.add("show");
+        toastTimer = setTimeout(() => el.classList.remove("show"), (opts && opts.duration) || 3000);
       }
 
       // ---------------- Settings ----------------
@@ -3432,7 +3584,7 @@
         STATE.cars = [];
         STATE.logs = [];
         updateSheetConnectionUI();
-        toast(`สลับไปใช้ ${src === "sheet" ? "Google Sheet" : "Firebase"} แล้ว กำลังโหลดข้อมูล...`);
+        toast(`สลับเป็น ${src === "sheet" ? "Google Sheet" : "Firebase"} แล้ว`);
         await bootstrap(true);
       }
 
@@ -3486,7 +3638,7 @@
           updateSheetConnectionUI();
 
           hint.textContent = "✅ เชื่อมต่อสำเร็จ";
-          toast("เชื่อมต่อ Firebase สำเร็จ กำลังโหลดข้อมูล...");
+          toast("เชื่อมต่อ Firebase สำเร็จ");
           await bootstrap(true);
         } catch (err) {
           const msg = friendlyErrorMessage(err);
@@ -3518,7 +3670,7 @@
             STATE.dataSource = "sheet";
             localStorage.setItem("ff_data_source", "sheet");
             updateSheetConnectionUI();
-            toast("ยกเลิก Firebase แล้ว สลับกลับไปใช้ Google Sheet");
+            toast("สลับกลับไปใช้ Google Sheet แล้ว");
             bootstrap(true);
             return;
           }
@@ -3836,7 +3988,7 @@
 
         closeChangeSheetModal();
         updateSheetConnectionUI();
-        toast("ยกเลิกการเชื่อมต่อ Google Sheet เดิมแล้ว วางลิงก์ใหม่เพื่อเชื่อมต่อ");
+        toast("ยกเลิก Google Sheet เดิมแล้ว");
 
         const input = document.getElementById("sheetIdInput");
         if (input) input.focus();
@@ -3898,7 +4050,7 @@
 
           updateSheetConnectionUI();
           hint.textContent = "✅ เชื่อมต่อสำเร็จ สร้างตารางพร้อมใช้งานแล้ว";
-          toast("เชื่อมต่อ Google Sheet สำเร็จ กำลังโหลดข้อมูล...");
+          toast("เชื่อมต่อ Google Sheet สำเร็จ");
           await bootstrap(true);
         } catch (err) {
           const msg = friendlyErrorMessage(err);
@@ -4175,11 +4327,15 @@
           cancel.textContent = o.cancel || "ยกเลิก";
           ok.className = "btn " + (o.danger ? "btn-danger" : "btn-primary");
           ov.classList.add("open");
+          if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
+          ok.blur();
+          cancel.blur();
           const done = (v) => {
             ov.classList.remove("open");
             confirmOpen = false;
             ok.onclick = cancel.onclick = ov.onclick = null;
             document.removeEventListener("keydown", onKey, true);
+            if (!v) releaseHeldGmSwipe();
             resolve(v);
           };
           const onKey = (e) => {
@@ -4275,9 +4431,28 @@
         closeOverlay("actionSheetOverlay");
         if (t) setTimeout(() => swipeDispatch(t.kind, t.id, act), 240);
       }
+      let gmHeldWrap = null;
+      function releaseHeldGmSwipe(target) {
+        const w = target || gmHeldWrap;
+        if (!w) return;
+        if (gmHeldWrap === w) gmHeldWrap = null;
+        const b = w.querySelector(".swipe-body");
+        w.classList.remove("gm-held");
+        if (b) {
+          b.style.transition = "transform .3s cubic-bezier(0.34, 1.56, 0.64, 1)";
+          b.style.transform = "";
+        }
+        setTimeout(() => {
+          if (!w.classList.contains("dragging") && !w.classList.contains("gm-held")) {
+            w.classList.remove("gm-dir-edit", "gm-dir-del", "gm-ready");
+          }
+        }, 300);
+      }
+
       document.addEventListener("pointerdown", (e) => {
         swipeDragged = false; // การแตะครั้งใหม่ เริ่มรอบใหม่เสมอ
         const body = e.target.closest && e.target.closest(".swipe-body");
+        if (gmHeldWrap && (!body || body.parentElement !== gmHeldWrap)) releaseHeldGmSwipe(gmHeldWrap);
         if (swipeOpen && (!body || body.parentElement !== swipeOpen) && !e.target.closest(".swipe-btn")) closeSwipe(swipeOpen);
         if (!body || (e.pointerType === "mouse" && e.button !== 0)) return;
         const wrap = body.parentElement;
@@ -4308,12 +4483,13 @@
         }
         if (d.mode !== "x") return;
         if (d.isGm) {
-          const maxPull = Math.min(140, (d.wrap.offsetWidth || 320) * 0.42);
-          const trig = Math.min(84, (d.wrap.offsetWidth || 320) * 0.25);
+          const w = d.wrap.offsetWidth || 320;
+          const maxPull = w;
+          const trig = w * 0.5;
           d.cur = Math.max(-maxPull, Math.min(maxPull, d.base + dx));
           d.wrap.classList.toggle("gm-dir-edit", d.cur > 4);
           d.wrap.classList.toggle("gm-dir-del", d.cur < -4);
-          const nowReady = Math.abs(d.cur) >= trig;
+          const nowReady = Math.abs(d.cur) > trig;
           if (nowReady !== d.ready) {
             d.ready = nowReady;
             d.wrap.classList.toggle("gm-ready", nowReady);
@@ -4336,11 +4512,18 @@
         d.wrap.classList.remove("dragging");
         if (d.isGm) {
           const act = d.ready ? (d.cur > 0 ? "edit" : "del") : null;
-          d.wrap.classList.remove("gm-dir-edit", "gm-dir-del", "gm-ready");
-          d.body.style.transition = "transform .22s cubic-bezier(0.22, 1, 0.36, 1)";
-          d.body.style.transform = "";
           if (act) {
-            setTimeout(() => swipeDispatch(d.wrap.dataset.kind, d.wrap.dataset.id, act), 110);
+            if (gmHeldWrap && gmHeldWrap !== d.wrap) releaseHeldGmSwipe(gmHeldWrap);
+            gmHeldWrap = d.wrap;
+            const w = d.wrap.offsetWidth || 320;
+            d.wrap.classList.add("gm-held");
+            d.body.style.transition = "transform .22s cubic-bezier(0.22, 1, 0.36, 1)";
+            d.body.style.transform = `translate3d(${act === "edit" ? w : -w}px, 0, 0)`;
+            setTimeout(() => swipeDispatch(d.wrap.dataset.kind, d.wrap.dataset.id, act), 120);
+          } else {
+            d.wrap.classList.remove("gm-dir-edit", "gm-dir-del", "gm-ready", "gm-held");
+            d.body.style.transition = "transform .24s cubic-bezier(0.22, 1, 0.36, 1)";
+            d.body.style.transform = "";
           }
           return;
         }
@@ -4786,13 +4969,54 @@
       function openTrip(id) { STATE.openTripId = id; renderTripView(); window.scrollTo(0, 0); }
       function closeTrip() { STATE.openTripId = null; renderTripView(); }
       async function deleteTripConfirm(id) {
-        if (!(await askConfirm("จุดทั้งหมดใน Trip นี้จะถูกลบ ส่วนประวัติเติมน้ำมันที่เคยบันทึกจาก Trip จะยังอยู่", { title: "ลบ Trip นี้?", ok: "ลบ Trip", danger: true }))) return;
+        const trip = tripById(id);
+        if (!(await askConfirm("จุดทั้งหมดใน Trip นี้จะถูกลบ (ประวัติเติมน้ำมันยังอยู่ และแตะถังขยะเพื่อกู้คืนได้ชั่วคราว)", { title: "ลบ Trip นี้?", ok: "ลบ Trip", danger: true }))) return;
+        const backupTrip = trip ? { ...trip } : null;
+        const backupPts = tripPts(id).map((pt) => ({ ...pt }));
         setBusy("trip", id, true);
         try {
           await apiPost("deleteTrip", { id });
+          const tripEl = document.querySelector(`.swipe-wrap[data-kind="trip"][data-id="${String(id).replace(/"/g, '\\"')}"]`);
+          const undoOpts = backupTrip ? {
+            onUndo: async () => {
+              const created = await apiPost("addTrip", {
+                carId: backupTrip.carId,
+                name: backupTrip.name,
+                status: backupTrip.status || "active",
+                startedAt: backupTrip.startedAt,
+                endedAt: backupTrip.endedAt,
+              });
+              const newTripId = (created && created.id) || backupTrip.id;
+              for (let i = 0; i < backupPts.length; i++) {
+                const pt = backupPts[i];
+                await apiPost("addTripPoint", {
+                  tripId: newTripId,
+                  carId: pt.carId || backupTrip.carId,
+                  seq: i + 1,
+                  name: pt.name,
+                  lat: pt.lat,
+                  lng: pt.lng,
+                  arriveAt: pt.arriveAt,
+                  departAt: pt.departAt,
+                  odometer: pt.odometer,
+                  fuelType: pt.fuelType,
+                  fuelCost: pt.fuelCost,
+                  fuelLiters: pt.fuelLiters,
+                  isFullTank: pt.isFullTank,
+                  fuelLogId: pt.fuelLogId,
+                  note: pt.note,
+                });
+              }
+              await loadTrips();
+              renderTripView();
+              toast("กู้คืน Trip แล้ว");
+            },
+          } : null;
+          if (tripEl) await macTrashAnimate(tripEl, undoOpts);
           STATE.openTripId = null;
-          await loadTrips(); renderTripView(); toast("ลบ Trip แล้ว");
-        } catch (e) { setBusy("trip", id, false); toast("ลบไม่สำเร็จ: " + friendlyErrorMessage(e)); }
+          await loadTrips(); renderTripView();
+          toast("ลบแล้ว · แตะถังขยะเพื่อกู้คืน", { duration: 4000 });
+        } catch (e) { setBusy("trip", id, false); releaseHeldGmSwipe(); toast("ลบไม่สำเร็จ: " + friendlyErrorMessage(e)); }
       }
 
       // ----- หน้ารายละเอียด + รายงานสรุป -----
@@ -5368,14 +5592,60 @@
 
       async function deletePoint(id) {
         const p = STATE.tripPoints.find((x) => String(x.id) === String(id));
-        if (!p || !(await askConfirm(p.fuelLogId ? "ประวัติเติมน้ำมันที่บันทึกจากจุดนี้จะถูกลบด้วย" : "ไม่สามารถกู้คืนได้", { title: `ลบจุด "${p.name}"?`, ok: "ลบจุด", danger: true }))) return;
+        if (!p || !(await askConfirm(p.fuelLogId ? "ประวัติเติมน้ำมันที่บันทึกจากจุดนี้จะถูกลบด้วย (แตะถังขยะเพื่อกู้คืนได้ชั่วคราว)" : "สามารถแตะถังขยะเพื่อกู้คืนได้ชั่วคราวหลังลบ", { title: `ลบจุด "${p.name}"?`, ok: "ลบจุด", danger: true }))) return;
+        const backupPt = { ...p };
+        const backupFuelLog = p.fuelLogId ? STATE.logs.find((l) => String(l.id) === String(p.fuelLogId)) : null;
         setBusy("point", id, true);
         try {
           if (p.fuelLogId) await apiPost("deleteFuelLog", { id: p.fuelLogId });
           await apiPost("deleteTripPoint", { id, tripId: p.tripId });
-          await loadTrips(); renderTripDetail(); toast("ลบจุดแล้ว");
+          const ptEl = document.querySelector(`.swipe-wrap[data-kind="point"][data-id="${String(id).replace(/"/g, '\\"')}"]`);
+          const undoOpts = {
+            onUndo: async () => {
+              let restoredFuelLogId = "";
+              if (backupFuelLog) {
+                const fl = await apiPost("addFuelLog", {
+                  carId: backupFuelLog.carId,
+                  date: backupFuelLog.date,
+                  odometer: backupFuelLog.odometer,
+                  fuelType: backupFuelLog.fuelType,
+                  fuelIcon: backupFuelLog.fuelIcon || "",
+                  pricePerLiter: backupFuelLog.pricePerLiter,
+                  liters: backupFuelLog.liters,
+                  totalCost: backupFuelLog.totalCost,
+                  isFullTank: !!backupFuelLog.isFullTank,
+                  note: backupFuelLog.note || "",
+                });
+                restoredFuelLogId = (fl && fl.id) || "";
+              }
+              await apiPost("addTripPoint", {
+                tripId: backupPt.tripId,
+                carId: backupPt.carId,
+                seq: backupPt.seq || 1,
+                name: backupPt.name,
+                lat: backupPt.lat,
+                lng: backupPt.lng,
+                arriveAt: backupPt.arriveAt,
+                departAt: backupPt.departAt,
+                odometer: backupPt.odometer,
+                fuelType: backupPt.fuelType,
+                fuelCost: backupPt.fuelCost,
+                fuelLiters: backupPt.fuelLiters,
+                isFullTank: backupPt.isFullTank,
+                fuelLogId: restoredFuelLogId || backupPt.fuelLogId || "",
+                note: backupPt.note,
+              });
+              await loadTrips();
+              renderTripDetail();
+              if (backupFuelLog) await refreshLogs(STATE.activeCarId);
+              toast("กู้คืนจุดแวะแล้ว");
+            },
+          };
+          if (ptEl) await macTrashAnimate(ptEl, undoOpts);
+          await loadTrips(); renderTripDetail();
           if (p.fuelLogId) refreshFuelLogsAfterTrip();
-        } catch (e) { setBusy("point", id, false); toast("ลบไม่สำเร็จ: " + friendlyErrorMessage(e)); }
+          toast("ลบแล้ว · แตะถังขยะเพื่อกู้คืน", { duration: 4000 });
+        } catch (e) { setBusy("point", id, false); releaseHeldGmSwipe(); toast("ลบไม่สำเร็จ: " + friendlyErrorMessage(e)); }
       }
 
       // ----- จบ Trip / เปิดใหม่ -----
@@ -5469,8 +5739,8 @@
           wrap.innerHTML = '<div class="hint">ไม่มีข้อมูลราคาน้ำมัน</div>';
           return;
         }
-        list.reverse();
-        wrap.innerHTML = list
+        const items = [...list].reverse();
+        wrap.innerHTML = items
           .map((v) => {
             const diffCls = v.diff > 0 ? "up" : v.diff < 0 ? "down" : "flat";
             const diffIcon = v.diff > 0 ? "▲" : v.diff < 0 ? "▼" : "—";
@@ -5731,15 +6001,12 @@
     <div class="log-ic">${icon}</div>
     <div class="log-card-title">
       <div class="fuel-name">
-        ${escapeHtml(l.fuelType || "ไม่ระบุชนิดน้ำมัน")}
-        ${isFull ? '<span class="pill accent">เติมเต็มถัง</span>' : `<span class="pill accent">เติม ${fmt(l.liters)} ลิตร</span>`}
+        <span class="fuel-name-txt">${escapeHtml(l.fuelType || "ไม่ระบุชนิดน้ำมัน")}</span>
+        ${isFull ? '<span class="pill accent log-full-pill">เต็มถัง</span>' : `<span class="pill accent log-full-pill">${fmt(l.liters)} ล.</span>`}
       </div>
-     
     </div>
     <div class="log-card-cost">
-      ${fmt(l.totalCost)}
-      <br>
-      <small> บาท</small>
+      ${fmt(l.totalCost)}<small> ฿</small>
     </div>
   </div>
 
@@ -5756,37 +6023,37 @@
     <div class="log-card-grid">
       <div class="lg-item">
         <span class="lg-k">เลขไมล์</span>
-        <span class="lg-v">${l.odometer ? fmt(l.odometer) + " กม." : "ไม่มีข้อมูล"}</span>
+        <span class="lg-v${l.odometer ? "" : " is-empty"}">${l.odometer ? fmt(l.odometer) + " กม." : "--"}</span>
       </div>
       <div class="lg-item">
-        <span class="lg-k">ระยะทางที่ขับมา</span>
-        <span class="lg-v">${l.distanceFromPrevious ? fmt(l.distanceFromPrevious) + " กม." : "ไม่มีข้อมูล"}</span>
+        <span class="lg-k">ระยะทาง</span>
+        <span class="lg-v${l.distanceFromPrevious ? "" : " is-empty"}">${l.distanceFromPrevious ? fmt(l.distanceFromPrevious) + " กม." : "--"}</span>
       </div>
       <div class="lg-item">
-        <span class="lg-k">ปริมาณน้ำมันที่เติม</span>
-        <span class="lg-v">${fmt(l.liters)} ลิตร</span>
+        <span class="lg-k">ปริมาณที่เติม</span>
+        <span class="lg-v">${fmt(l.liters)} ล.</span>
       </div>
       <div class="lg-item">
-        <span class="lg-k">ราคาต่อลิตร</span>
-        <span class="lg-v">${l.pricePerLiter ? fmt(l.pricePerLiter) + " บาท" : "ไม่มีข้อมูล"}</span>
+        <span class="lg-k">ราคา/ลิตร</span>
+        <span class="lg-v${l.pricePerLiter ? "" : " is-empty"}">${l.pricePerLiter ? fmt(l.pricePerLiter) + " ฿" : "--"}</span>
       </div>
       <div class="lg-item">
-        <span class="lg-k">อัตราสิ้นเปลืองรอบนี้${l.kmlEstimated ? " (ประมาณ)" : ""}</span>
-        <span class="lg-v" style="color:${kmlColor}">${l.kml != null ? (l.kmlEstimated ? "≈ " : "") + fmt(l.kml) + " กม./ลิตร" : "ยังไม่ทราบ"}</span>
+        <span class="lg-k">สิ้นเปลือง${l.kmlEstimated ? " (≈)" : ""}</span>
+        <span class="lg-v${l.kml != null ? "" : " is-empty"}" ${l.kml != null ? `style="color:${kmlColor}"` : ""}>${l.kml != null ? (l.kmlEstimated ? "≈ " : "") + fmt(l.kml) + " กม./ล." : "--"}</span>
       </div>
       <div class="lg-item">
-        <span class="lg-k">บาทต่อกิโลเมตรรอบนี้${l.costPerKmEstimated ? " (ประมาณ)" : ""}</span>
-        <span class="lg-v">${l.costPerKm != null ? (l.costPerKmEstimated ? "≈ " : "") + fmt(l.costPerKm) + " บาท" : "ยังไม่ทราบ"}</span>
+        <span class="lg-k">เฉลี่ย/กม.${l.costPerKmEstimated ? " (≈)" : ""}</span>
+        <span class="lg-v${l.costPerKm != null ? "" : " is-empty"}">${l.costPerKm != null ? (l.costPerKmEstimated ? "≈ " : "") + fmt(l.costPerKm) + " ฿" : "--"}</span>
       </div>
       <div class="lg-item">
-        <span class="lg-k">ต้นทุนเฉลี่ยน้ำมันในถังตอนนี้</span>
-        <span class="lg-v">${l.avgFuelCost != null ? fmt(l.avgFuelCost) + " บาท/ลิตร" : "ยังไม่ทราบ"}</span>
+        <span class="lg-k">ต้นทุนเฉลี่ยในถัง</span>
+        <span class="lg-v${l.avgFuelCost != null ? "" : " is-empty"}">${l.avgFuelCost != null ? fmt(l.avgFuelCost) + " ฿/ล." : "--"}</span>
       </div>
       ${
         l.remainingValue != null
           ? `<div class="lg-item">
-        <span class="lg-k">มูลค่าน้ำมันคงเหลือก่อนเติม</span>
-        <span class="lg-v">${fmt(l.remainingValue)} บาท</span>
+        <span class="lg-k">มูลค่าคงเหลือ</span>
+        <span class="lg-v">${fmt(l.remainingValue)} ฿</span>
       </div>`
           : ""
       }
@@ -5971,6 +6238,7 @@
           String(log.isFullTank).toUpperCase() === "TRUE" ||
           log.isFullTank === true;
         document.getElementById("logNote").value = log.note || "";
+        toggleLogNoteInput(!!(log.note && String(log.note).trim()));
 
         const carLogs = STATE.logs.filter((l) => l.carId === log.carId);
         const idx = carLogs.findIndex(
@@ -5978,7 +6246,7 @@
         );
         const prev = idx > 0 ? carLogs[idx - 1] : null;
         document.getElementById("prevOdoHint").textContent = prev
-          ? `ครั้งก่อน: ${fmt(prev.odometer)} กม. (${formatDate(prev.date)})`
+          ? `เดิม ${fmt(prev.odometer)} กม. (${formatDate(prev.date)})`
           : "ยังไม่มีประวัติ";
 
         document.getElementById("logViewTitle").textContent =
@@ -5989,6 +6257,7 @@
 
       // ยกเลิกการเพิ่ม/แก้ไข แล้วกลับไปหน้าหลัก
       function cancelLogForm() {
+        releaseHeldGmSwipe();
         closeLogSheet();
       }
 
@@ -6033,28 +6302,365 @@
         row.appendChild(box);
       }
 
-      // เล่นแอนิเมชัน "แหลกเป็นผง" บนแถว แล้วค่อยยุบขนาดแถวลงเนียน ๆ
-      // คืน Promise เมื่อเล่นจบทั้งหมด (เรียกใช้หลัง backend ยืนยันลบสำเร็จแล้วเท่านั้น)
-      function shatterRow(row) {
-        return new Promise((resolve) => {
-          const rect = row.getBoundingClientRect();
-          spawnDust(row);
-          row.classList.add("log-item-shatter");
-          // รอให้เอฟเฟกต์ฝุ่น/สะเก็ดเล่นจบก่อน (~650ms) แล้วค่อยยุบพื้นที่แถวลง
-          // เพื่อไม่ให้การ์ดกระโดดยุบฮวบทันทีหลัง toast ขึ้น
-          setTimeout(() => {
-            row.style.height = rect.height + "px";
-            row.style.paddingTop = "0px";
-            row.style.paddingBottom = "0px";
-            // บังคับ reflow ก่อนเปลี่ยนเป็น 0 เพื่อให้ transition เล่นจริง
-            row.offsetHeight;
-            row.style.height = "0px";
-            row.style.marginTop = "0px";
-            row.style.marginBottom = "0px";
-            row.style.borderBottomWidth = "0px";
-            setTimeout(resolve, 300);
-          }, 650);
+      function snapshotElToCanvas(wrap, rect, opts) {
+        const isSheet = !!(opts && opts.isSheet);
+        const dpr = Math.min(window.devicePixelRatio || 1, isSheet ? 1.25 : 2);
+        const off = document.createElement("canvas");
+        off.width = Math.max(1, Math.round(rect.width * dpr));
+        off.height = Math.max(1, Math.round(rect.height * dpr));
+        const octx = off.getContext("2d");
+        octx.scale(dpr, dpr);
+
+        const bodyEl = (!isSheet && wrap.querySelector(".swipe-body")) || wrap;
+        const hiddenRows = [wrap, ...wrap.querySelectorAll(".log-item-deleting")].filter((el) =>
+          el.classList && el.classList.contains("log-item-deleting")
+        );
+        hiddenRows.forEach((el) => el.classList.remove("log-item-deleting"));
+        const prevTrans = bodyEl.style.transition;
+        const prevTf = bodyEl.style.transform;
+        if (!isSheet) {
+          bodyEl.style.transition = "none";
+          bodyEl.style.transform = "none";
+        }
+        const baseRect = bodyEl.getBoundingClientRect();
+
+        const csBody = getComputedStyle(document.body);
+        const isLight = (document.documentElement.getAttribute("data-theme") === "light") ||
+          /rgb\(\s*2[345]\d/.test(csBody.backgroundColor || "");
+        const rRad = isSheet ? 26 : 14;
+        const roundRectPath = (ctx, x, y, w, h, r) => {
+          const rad = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + rad, y);
+          ctx.arcTo(x + w, y, x + w, y + h, rad);
+          ctx.arcTo(x + w, y + h, x, y + h, rad);
+          ctx.arcTo(x, y + h, x, y, rad);
+          ctx.arcTo(x, y, x + w, y, rad);
+          ctx.closePath();
+        };
+
+        roundRectPath(octx, 1, 1, rect.width - 2, rect.height - 2, rRad);
+        if (isSheet) {
+          const sheetBg = getComputedStyle(bodyEl).backgroundColor || (isLight ? "#f8fafc" : "#161922");
+          octx.fillStyle = sheetBg;
+          octx.fill();
+          octx.strokeStyle = isLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.12)";
+          octx.lineWidth = 1;
+          octx.stroke();
+        } else {
+          const grad = octx.createLinearGradient(0, 0, rect.width, rect.height);
+          if (isLight) {
+            grad.addColorStop(0, "#ffffff");
+            grad.addColorStop(1, "#fff1f3");
+          } else {
+            grad.addColorStop(0, "#232837");
+            grad.addColorStop(1, "#2f1e28");
+          }
+          octx.fillStyle = grad;
+          octx.fill();
+          octx.strokeStyle = isLight ? "rgba(239, 68, 68, 0.52)" : "rgba(255, 92, 118, 0.62)";
+          octx.lineWidth = 1.5;
+          octx.stroke();
+        }
+
+        // วาดกล่องพื้นหลังย่อย + ขอบ (ไอคอน/แบดจ์/ป้ายสถานะ/ไทล์/ปุ่ม/ช่องกรอก)
+        bodyEl.querySelectorAll("div, span, button, input, select").forEach((el) => {
+          const cs = getComputedStyle(el);
+          if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return;
+          const elBg = cs.backgroundColor;
+          const isPrimaryBtn = el.classList && el.classList.contains("btn-primary");
+          const isSlider = el.classList && el.classList.contains("slider");
+          const bw = parseFloat(cs.borderTopWidth) || 0;
+          const bc = cs.borderTopColor;
+          const hasBg = isPrimaryBtn || (elBg && elBg !== "rgba(0, 0, 0, 0)" && elBg !== "transparent");
+          const hasBorder = bw > 0 && bc && bc !== "rgba(0, 0, 0, 0)" && bc !== "transparent";
+          if (!hasBg && !hasBorder && !isSlider) return;
+          const er = el.getBoundingClientRect();
+          if (!er.width || !er.height || er.width >= rect.width * 0.98) return;
+          const rad = parseFloat(cs.borderRadius) || 8;
+          roundRectPath(octx, er.left - baseRect.left, er.top - baseRect.top, er.width, er.height, rad);
+          if (isPrimaryBtn) {
+            const acc1 = csBody.getPropertyValue("--accent").trim() || "#22c55e";
+            const acc2 = csBody.getPropertyValue("--accent-2").trim() || "#16a34a";
+            const bgGrad = octx.createLinearGradient(er.left - baseRect.left, 0, er.right - baseRect.left, 0);
+            bgGrad.addColorStop(0, acc1);
+            bgGrad.addColorStop(1, acc2);
+            octx.fillStyle = bgGrad;
+            octx.fill();
+          } else if (hasBg) { octx.fillStyle = elBg; octx.fill(); }
+          if (hasBorder) { octx.strokeStyle = bc; octx.lineWidth = bw; octx.stroke(); }
+          if (isSlider) {
+            const inp = el.previousElementSibling;
+            const checked = !!(inp && inp.checked);
+            const knobR = (er.height - 6) / 2;
+            const kx = checked ? er.right - baseRect.left - knobR - 3 : er.left - baseRect.left + knobR + 3;
+            const ky = er.top - baseRect.top + er.height / 2;
+            octx.beginPath();
+            octx.arc(kx, ky, knobR, 0, Math.PI * 2);
+            octx.fillStyle = "#ffffff";
+            octx.fill();
+          }
+
+          if (el.tagName === "INPUT" || el.tagName === "SELECT") {
+            const val = el.tagName === "SELECT"
+              ? (el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : "")
+              : (el.value || el.placeholder || "");
+            if (val) {
+              const fs = parseFloat(cs.fontSize) || 14;
+              const padL = parseFloat(cs.paddingLeft) || 12;
+              octx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+              octx.fillStyle = el.value ? (cs.color || "#f3f4f6") : (isLight ? "#94a3b8" : "#64748b");
+              octx.textBaseline = "middle";
+              octx.fillText(val, er.left - baseRect.left + padL, er.top - baseRect.top + er.height / 2);
+            }
+          }
         });
+
+        // วาดรูปภาพ (เช่น ไอคอนชนิดน้ำมัน)
+        bodyEl.querySelectorAll("img").forEach((img) => {
+          if (!img.complete || !img.naturalWidth) return;
+          const cs = getComputedStyle(img);
+          if (cs.display === "none" || cs.visibility === "hidden") return;
+          const ir = img.getBoundingClientRect();
+          if (!ir.width || !ir.height) return;
+          try { octx.drawImage(img, ir.left - baseRect.left, ir.top - baseRect.top, ir.width, ir.height); } catch (e) {}
+        });
+
+        // วาดไอคอน FontAwesome (::before content)
+        bodyEl.querySelectorAll("i").forEach((ic) => {
+          const cs = getComputedStyle(ic);
+          const before = getComputedStyle(ic, "::before");
+          if (cs.display === "none" || cs.visibility === "hidden") return;
+          const raw = before && before.content;
+          if (!raw || raw === "none" || raw === '""') return;
+          const ch = raw.replace(/^["']|["']$/g, "");
+          if (!ch) return;
+          const ir = ic.getBoundingClientRect();
+          if (!ir.width || !ir.height) return;
+          const fs = parseFloat(cs.fontSize) || 14;
+          octx.font = `${before.fontWeight || cs.fontWeight || 900} ${fs}px ${before.fontFamily || cs.fontFamily}`;
+          octx.fillStyle = cs.color || (isLight ? "#111827" : "#f3f4f6");
+          octx.textBaseline = "middle";
+          octx.fillText(ch, ir.left - baseRect.left, ir.top - baseRect.top + ir.height / 2);
+        });
+
+        // วาดข้อความทั้งหมดตามตำแหน่งจริง
+        const walker = document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const txt = node.nodeValue ? node.nodeValue.trim() : "";
+          if (!txt) continue;
+          const pEl = node.parentElement;
+          if (!pEl || pEl.closest("select, details:not([open]) > *:not(summary)")) continue;
+          const cs = getComputedStyle(pEl);
+          if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const tr = range.getBoundingClientRect();
+          if (!tr.width || !tr.height) continue;
+          const fs = parseFloat(cs.fontSize) || 14;
+          octx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+          octx.fillStyle = cs.color || (isLight ? "#111827" : "#f3f4f6");
+          octx.textBaseline = "middle";
+          octx.fillText(txt, tr.left - baseRect.left, tr.top - baseRect.top + tr.height / 2);
+        }
+
+        if (!isSheet) {
+          bodyEl.style.transform = prevTf;
+          bodyEl.style.transition = prevTrans;
+        }
+        return { off, dpr };
+      }
+
+      function snapshotWrapToCanvas(wrap, rect) {
+        return snapshotElToCanvas(wrap, rect, { isSheet: false });
+      }
+
+      function getNavFabTargetPoint() {
+        const fab = document.getElementById("navFab");
+        if (fab) {
+          const r = fab.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+        return { x: window.innerWidth / 2, y: window.innerHeight - 34 };
+      }
+
+      let activeTrashUndo = null;
+      function dismissActiveTrashDock() {
+        if (!activeTrashUndo) return;
+        const { dock, timer } = activeTrashUndo;
+        activeTrashUndo = null;
+        clearTimeout(timer);
+        if (dock && dock.parentNode) {
+          dock.classList.remove("is-open", "is-undo-ready");
+          setTimeout(() => dock.remove(), 220);
+        }
+      }
+
+      function playGenieToPoint(trashX, trashY, off, rect, reverse, durMs, onProgress, extraClass) {
+        return new Promise((resolve) => {
+          const canvas = document.createElement("canvas");
+          canvas.className = "mac-genie-canvas" + (extraClass ? " " + extraClass : "");
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          const ctx = canvas.getContext("2d");
+          document.body.appendChild(canvas);
+
+          const mouthW = 4;
+          const W = rect.width;
+          const H = rect.height;
+          const startCx = rect.left + W / 2;
+          const duration = durMs || 460;
+          const t0 = performance.now();
+
+          const sCurve = (p) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, p)));
+          const easeOut = (p) => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
+          const steps = Math.max(32, Math.min(200, Math.ceil(H / 2)));
+          const sliceH = off.height / steps;
+
+          const frame = (now) => {
+            const raw = Math.min(1, (now - t0) / duration);
+            const u = reverse ? 1 - raw : raw;
+            if (onProgress) onProgress(raw);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // เฟส 1 (0..0.35): บีบขอบข้างเป็น S-curve กรวยลงไปหาปุ่มก่อน
+            // เฟส 2 (0.20..1.0): ขอบบนค่อยๆ ไหลตามลงมาตามทรงกรวย S-curve
+            const squeezeAmt = easeOut(u / 0.35);
+            const topY = rect.top + (trashY - rect.top) * sCurve((u - 0.20) / 0.80);
+            const botY = rect.top + H + (trashY - (rect.top + H)) * easeOut(u / 0.42);
+            const spanY = botY - topY;
+            const rowH = Math.max(1.5, Math.abs(spanY) / steps + 0.85);
+            const mouthW = 6;
+            const baseAlpha = reverse
+              ? (raw > 0.88 ? Math.max(0, 1 - (raw - 0.88) / 0.12) : 1)
+              : (u > 0.90 ? Math.max(0, (1 - u) / 0.10) : 1);
+
+            const totalDrop = Math.max(1, trashY - rect.top);
+            for (let y = 0; y < steps; y++) {
+              const frac = y / (steps - 1);
+              const rowY = topY + frac * spanY;
+              if (rowY > trashY + 4) continue;
+              const tY = Math.max(0, Math.min(1, (rowY - rect.top) / totalDrop));
+              const curve = sCurve(tY) * squeezeAmt;
+              const drawW = W + (mouthW - W) * curve;
+              const cx = startCx + (trashX - startCx) * curve;
+              const drawX = cx - drawW / 2;
+              // ปลายแหลมจางเบลอเฉพาะช่วง 36px สุดท้ายก่อนเข้ากลางปุ่ม navFab/ถังขยะ
+              const distToMouth = trashY - rowY;
+              const tipFade = distToMouth < 36 ? Math.max(0, (distToMouth + 4) / 40) : 1;
+              ctx.globalAlpha = baseAlpha * tipFade;
+
+              ctx.drawImage(off, 0, y * sliceH, off.width, Math.max(1, sliceH), drawX, rowY, drawW, rowH);
+            }
+            ctx.globalAlpha = 1;
+
+            if (raw < 1) {
+              requestAnimationFrame(frame);
+            } else {
+              canvas.remove();
+              resolve();
+            }
+          };
+          requestAnimationFrame(frame);
+        });
+      }
+
+      function playGenieWarp(dock, off, rect, reverse) {
+        const dockRect = dock.getBoundingClientRect();
+        return playGenieToPoint(dockRect.left + dockRect.width / 2, dockRect.top + dockRect.height / 2 - 4, off, rect, reverse, 640);
+      }
+
+      function macTrashAnimate(targetEl, undoOpts) {
+        return new Promise((resolve) => {
+          const wrap = (targetEl && targetEl.closest && targetEl.closest(".swipe-wrap")) || targetEl;
+          if (!wrap) return resolve();
+          const rect = wrap.getBoundingClientRect();
+          if (!rect.width || !rect.height) return resolve();
+
+          dismissActiveTrashDock();
+
+          // สร้างถังขยะ macOS Dock มุมขวาล่าง
+          const dock = document.createElement("div");
+          dock.className = "mac-trash-dock";
+          dock.innerHTML = `<svg class="mac-trash-ring" viewBox="0 0 74 74"><rect class="ring-track" x="2" y="2" width="70" height="70" rx="23" ry="23"/><rect class="ring-fill" x="2" y="2" width="70" height="70" rx="23" ry="23" pathLength="100"/></svg>
+            <svg class="mac-trash-svg" viewBox="0 0 24 24" fill="none">
+            <g class="mac-trash-lid">
+              <path d="M4 7H20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M9.5 7V4.8C9.5 4.36 9.86 4 10.3 4H13.7C14.14 4 14.5 4.36 14.5 4.8V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <path d="M6.5 7.5L7.4 18.4C7.48 19.3 8.23 20 9.14 20H14.86C15.77 20 16.52 19.3 16.6 18.4L17.5 7.5" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M10 11V16.5M14 11V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="mac-undo-arrow" viewBox="0 0 24 24" fill="none">
+            <path d="M9 14L4 9L9 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 9H14.5C17.54 9 20 11.46 20 14.5C20 17.54 17.54 20 14.5 20H11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <span class="mac-trash-undo-pill"><i class="fas fa-undo-alt" style="font-size:9px"></i> กู้คืน</span>`;
+          document.body.appendChild(dock);
+          requestAnimationFrame(() => dock.classList.add("is-open", "is-sucking"));
+
+          const { off } = snapshotWrapToCanvas(wrap, rect);
+
+          // ซ่อนตัวจริงและยุบความสูงลงเนียนๆ
+          wrap.style.opacity = "0";
+          wrap.style.height = rect.height + "px";
+          wrap.classList.add("mac-row-collapse");
+          requestAnimationFrame(() => {
+            wrap.style.height = "0px";
+            wrap.style.paddingTop = "0px";
+            wrap.style.paddingBottom = "0px";
+            wrap.style.marginTop = "0px";
+            wrap.style.marginBottom = "0px";
+            wrap.style.borderBottomWidth = "0px";
+          });
+
+          playGenieWarp(dock, off, rect, false).then(() => {
+            dock.classList.remove("is-sucking");
+            dock.classList.add("is-chomp");
+            if (navigator.vibrate) navigator.vibrate(15);
+            if (undoOpts && typeof undoOpts.onUndo === "function") {
+              setTimeout(() => {
+                dock.classList.add("is-undo-ready");
+                const timer = setTimeout(() => dismissActiveTrashDock(), 6500);
+                activeTrashUndo = { dock, timer };
+                dock.onclick = async () => {
+                  if (!activeTrashUndo || activeTrashUndo.dock !== dock) return;
+                  clearTimeout(activeTrashUndo.timer);
+                  activeTrashUndo = null;
+                  dock.onclick = null;
+                  dock.classList.remove("is-chomp", "is-undo-ready");
+                  dock.classList.add("is-open");
+                  try {
+                    await Promise.all([
+                      playGenieWarp(dock, off, rect, true),
+                      undoOpts.onUndo(),
+                    ]);
+                  } catch (e) {
+                    toast("กู้คืนไม่สำเร็จ: " + friendlyErrorMessage(e));
+                  } finally {
+                    dock.classList.remove("is-open");
+                    setTimeout(() => dock.remove(), 220);
+                  }
+                };
+                resolve();
+              }, 260);
+            } else {
+              setTimeout(() => {
+                dock.classList.remove("is-open");
+                setTimeout(() => {
+                  dock.remove();
+                  resolve();
+                }, 220);
+              }, 320);
+            }
+          });
+        });
+      }
+
+      // เล่นแอนิเมชัน "วิ่งลงถังขยะแบบ macOS" บนแถวที่ลบสำเร็จ
+      function shatterRow(row, undoOpts) {
+        return macTrashAnimate(row, undoOpts);
       }
 
       // เรียกจากปุ่มลบ (🗑) ทั้งจากรายการในหน้าหลัก และจากในฟอร์มแก้ไข
@@ -6063,8 +6669,9 @@
           toast("ไม่พบรหัสรายการนี้ ไม่สามารถลบได้");
           return;
         }
-        if (!(await askConfirm("ไม่สามารถกู้คืนได้", { title: "ลบรายการเติมน้ำมันนี้?", ok: "ลบ", danger: true })))
+        if (!(await askConfirm("สามารถแตะถังขยะเพื่อกู้คืนได้ชั่วคราวหลังลบ", { title: "ลบรายการเติมน้ำมันนี้?", ok: "ลบ", danger: true })))
           return;
+        const backupLog = STATE.logs.find((l) => String(l.id) === String(id));
         // แสดง skeleton ที่แถวรายการนี้ (อาจมีซ้ำในหลายรายการ เช่น หน้าหลัก/สรุปผล)
         const rows = document.querySelectorAll(
           `.log-item[data-log-id="${String(id).replace(/"/g, '\\"')}"]`,
@@ -6074,15 +6681,36 @@
           await apiPost("deleteFuelLog", { id });
           const wasEditingThis = String(STATE.editingLogId) === String(id);
           if (wasEditingThis) STATE.editingLogId = null;
-          // ให้ skeleton ของแถวที่ลบแหลกเป็นผงก่อน ค่อยรีเฟรชรายการ+แจ้งเตือน
-          await Promise.all(Array.from(rows).map((r) => shatterRow(r)));
-          toast("ลบรายการเรียบร้อย");
+          const undoOpts = backupLog ? {
+            onUndo: async () => {
+              await apiPost("addFuelLog", {
+                carId: backupLog.carId,
+                date: backupLog.date,
+                odometer: backupLog.odometer,
+                fuelType: backupLog.fuelType,
+                fuelIcon: backupLog.fuelIcon || "",
+                pricePerLiter: backupLog.pricePerLiter,
+                liters: backupLog.liters,
+                totalCost: backupLog.totalCost,
+                isFullTank: !!backupLog.isFullTank,
+                note: backupLog.note || "",
+              });
+              await refreshLogs(STATE.activeCarId);
+              populateMainMonthDropdown();
+              renderHome();
+              toast("กู้คืนรายการแล้ว");
+            },
+          } : null;
+          // ให้การ์ดรายการวิ่งดูดลงถังขยะแบบ macOS ก่อน ค่อยรีเฟรชรายการ+แจ้งเตือน
+          await Promise.all(Array.from(rows).map((r) => shatterRow(r, undoOpts)));
           await refreshLogs(STATE.activeCarId);
           populateMainMonthDropdown();
           renderHome();
 
           if (wasEditingThis) openView(STATE.logPreviousView || "home");
+          toast(backupLog ? "ลบแล้ว · แตะถังขยะเพื่อกู้คืน" : "ลบรายการแล้ว", { duration: backupLog ? 4000 : 3000 });
         } catch (err) {
+          releaseHeldGmSwipe();
           rows.forEach((r) => {
             r.classList.remove("log-item-deleting");
             r.classList.remove("log-item-shatter");
@@ -6109,7 +6737,7 @@
         const carLogs = STATE.logs.filter((l) => l.carId === carId);
         const last = carLogs[carLogs.length - 1];
         document.getElementById("prevOdoHint").textContent = last
-          ? `ครั้งก่อน: ${fmt(last.odometer)} กม. (${formatDate(last.date)})`
+          ? `เดิม ${fmt(last.odometer)} กม. (${formatDate(last.date)})`
           : "ยังไม่มีประวัติ";
         onFuelTypeChange();
       }
@@ -6137,8 +6765,20 @@
         document
           .getElementById("modeLiterBtn")
           .classList.toggle("active", mode === "liter");
-        document.getElementById("logTotalCost").readOnly = mode === "liter";
-        document.getElementById("logLiters").readOnly = mode === "money";
+        const titleEl = document.getElementById("expenseAmountTitle");
+        if (titleEl) {
+          titleEl.textContent = mode === "liter" ? "กรอกจำนวนลิตร & เลขไมล์" : "กรอกยอดเงิน & เลขไมล์";
+        }
+        const costEl = document.getElementById("logTotalCost");
+        const litEl = document.getElementById("logLiters");
+        costEl.disabled = mode === "liter";
+        litEl.disabled = mode === "money";
+        costEl.readOnly = mode === "liter";
+        litEl.readOnly = mode === "money";
+        costEl.tabIndex = mode === "liter" ? -1 : 0;
+        litEl.tabIndex = mode === "money" ? -1 : 0;
+        costEl.classList.toggle("expense-big-input", mode === "money");
+        litEl.classList.toggle("expense-big-input", mode === "liter");
       }
       setFillMode("money");
 
@@ -6163,21 +6803,113 @@
         else calcFromLiters();
       }
 
-      function handleLogEnter(e) {
-        if (e.key !== "Enter") return;
-        e.preventDefault();
-        const cost = Number(document.getElementById("logTotalCost").value);
-        const odo = Number(document.getElementById("logOdometer").value);
-        if (cost > 0 && odo > 0) {
-          const btn = document.getElementById("submitLogBtn");
-          if (btn && btn.disabled) return;
-          submitLog();
-        } else if (!cost && e.target && e.target.id === "logOdometer") {
-          document.getElementById("logTotalCost").focus();
-        } else if (!odo && e.target && e.target.id === "logTotalCost") {
-          document.getElementById("logOdometer").focus();
-        }
+      function focusLogField(el) {
+        if (!el) return;
+        STATE._programmaticLogFocus = true;
+        el.focus();
+        setTimeout(() => { STATE._programmaticLogFocus = false; }, 120);
       }
+
+      function handleLogFormSubmit(e) {
+        if (e) e.preventDefault();
+        recalcFill();
+        if (e && e.submitter && e.submitter.id === "submitLogBtn") {
+          const btn = document.getElementById("submitLogBtn");
+          if (btn && btn.disabled) return false;
+          submitLog();
+          return false;
+        }
+        const costEl = document.getElementById("logTotalCost");
+        const litEl = document.getElementById("logLiters");
+        const odoEl = document.getElementById("logOdometer");
+        const primaryEl = STATE.fillMode === "liter" ? litEl : costEl;
+        const cost = Number(costEl && costEl.value);
+        const liters = Number(litEl && litEl.value);
+        const odo = Number(odoEl && odoEl.value);
+        const hasAmount = STATE.fillMode === "liter" ? liters > 0 : cost > 0;
+        if (hasAmount && odo > 0) {
+          const btn = document.getElementById("submitLogBtn");
+          if (btn && btn.disabled) return false;
+          if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+          }
+          submitLog();
+        } else if (!hasAmount && odoEl && document.activeElement === odoEl) {
+          focusLogField(primaryEl);
+        } else if (!odo && primaryEl && document.activeElement === primaryEl) {
+          focusLogField(odoEl);
+        } else if (!hasAmount && primaryEl) {
+          focusLogField(primaryEl);
+        } else if (!odo && odoEl) {
+          focusLogField(odoEl);
+        }
+        return false;
+      }
+
+      function handleLogEnter(e) {
+        if (e.key !== "Enter" && e.code !== "Enter" && e.code !== "NumpadEnter" && e.keyCode !== 13 && e.which !== 13) return;
+        e.preventDefault();
+        handleLogFormSubmit(e);
+      }
+
+      (function initAndroidLogNextSave() {
+        const view = document.getElementById("view-log");
+        if (!view) return;
+        const markPointer = () => { STATE._lastLogPointerTs = Date.now(); };
+        document.addEventListener("pointerdown", markPointer, { passive: true, capture: true });
+        document.addEventListener("touchstart", markPointer, { passive: true, capture: true });
+        const costEl = document.getElementById("logTotalCost");
+        const litEl = document.getElementById("logLiters");
+        const odoEl = document.getElementById("logOdometer");
+        let lastMainField = null;
+        let lastBlurTs = 0;
+        let editedDuringFocus = false;
+        [costEl, litEl, odoEl].forEach((el) => {
+          if (!el) return;
+          el.addEventListener("input", () => { editedDuringFocus = true; });
+          el.addEventListener("focusout", () => {
+            lastBlurTs = Date.now();
+            const wasEdited = editedDuringFocus;
+            setTimeout(() => {
+              if (!view.classList.contains("active") || view.classList.contains("closing")) return;
+              const byPointer = Date.now() - (STATE._lastLogPointerTs || 0) < 450;
+              if (byPointer || STATE._programmaticLogFocus || !wasEdited) return;
+              const active = document.activeElement;
+              if (active && active !== document.body && view.contains(active)) return;
+              const hasAmount = STATE.fillMode === "liter"
+                ? Number(litEl && litEl.value) > 0
+                : Number(costEl && costEl.value) > 0;
+              const odo = Number(odoEl && odoEl.value);
+              if (hasAmount && odo > 0) {
+                lastMainField = null;
+                handleLogFormSubmit();
+              }
+            }, 120);
+          });
+        });
+        view.addEventListener("focusin", (e) => {
+          const target = e.target;
+          const prevField = lastMainField;
+          const isMain = target === costEl || target === litEl || target === odoEl;
+          if (isMain) {
+            lastMainField = target.id;
+            editedDuringFocus = false;
+          }
+          if (!prevField || Date.now() - lastBlurTs > 400) return;
+          if (target && target.id === prevField) return;
+          const byPointer = Date.now() - (STATE._lastLogPointerTs || 0) < 450;
+          if (byPointer || STATE._programmaticLogFocus) return;
+          const hasAmount = STATE.fillMode === "liter"
+            ? Number(litEl && litEl.value) > 0
+            : Number(costEl && costEl.value) > 0;
+          const odo = Number(odoEl && odoEl.value);
+          if (hasAmount && odo > 0) {
+            if (target && typeof target.blur === "function") target.blur();
+            lastMainField = null;
+            handleLogFormSubmit();
+          }
+        });
+      })();
 
       async function submitLog() {
         const carId = document.getElementById("logCarSelect").value;
@@ -6259,11 +6991,27 @@
         }
       }
 
+      function toggleLogNoteInput(forceShow) {
+        const wrap = document.getElementById("logNoteWrap");
+        const btn = document.getElementById("logNoteToggleBtn");
+        const input = document.getElementById("logNote");
+        if (!wrap || !btn) return;
+        const show = forceShow !== undefined ? !!forceShow : wrap.style.display === "none";
+        wrap.style.display = show ? "block" : "none";
+        btn.classList.toggle("is-active", show);
+        const span = btn.querySelector("span");
+        if (span) span.textContent = show ? "ซ่อนโน๊ต" : "เพิ่มโน๊ต";
+        if (show && forceShow === undefined && input) {
+          setTimeout(() => input.focus(), 40);
+        }
+      }
+
       function resetLogForm() {
         document.getElementById("logOdometer").value = "";
         document.getElementById("logTotalCost").value = "";
         document.getElementById("logLiters").value = "";
         document.getElementById("logNote").value = "";
+        toggleLogNoteInput(false);
         document.getElementById("logDate").value = new Date()
           .toISOString()
           .slice(0, 10);
@@ -6316,6 +7064,11 @@
         closeOverlay("resultModalOverlay");
       }
 
+      function openHistoryTab() {
+        setReportTab("history");
+        openView("stats");
+      }
+
       // ---------------- Stats ----------------
       function setReportTab(tab) {
         STATE.reportTab = tab || "overview";
@@ -6360,7 +7113,9 @@
           (STATE.logSearchQuery || "").trim() !== "" ||
           (STATE.logMonthFilterVal && STATE.logMonthFilterVal !== "all") ||
           (STATE.logFuelFilterVal && STATE.logFuelFilterVal !== "all") ||
-          (STATE.logFullFilterVal && STATE.logFullFilterVal !== "all");
+          (STATE.logFullFilterVal && STATE.logFullFilterVal !== "all") ||
+          (STATE.logHistoryYear && STATE.logHistoryYear !== "all") ||
+          (STATE.logHistoryMonth && STATE.logHistoryMonth !== "all");
         btn.style.display = hasFilter ? "inline-flex" : "none";
       }
 
@@ -6369,13 +7124,19 @@
         STATE.logMonthFilterVal = "all";
         STATE.logFuelFilterVal = "all";
         STATE.logFullFilterVal = "all";
+        STATE.logHistoryYear = "all";
+        STATE.logHistoryMonth = "all";
         STATE.logPage = 1;
         const s = document.getElementById("logSearchInput");
         const m = document.getElementById("logMonthFilter");
         const f = document.getElementById("logFuelFilter");
+        const hy = document.getElementById("logHistoryYearSelect");
+        const hm = document.getElementById("logHistoryMonthSelect");
         if (s) s.value = "";
         if (m) m.value = "all";
         if (f) f.value = "all";
+        if (hy) hy.value = "all";
+        if (hm) hm.value = "all";
         document.querySelectorAll("#logFullFilterChips .quick-chip").forEach((b) => {
           b.classList.toggle("active", b.dataset.full === "all");
         });
@@ -6460,6 +7221,48 @@
         renderMonthComparison();
       }
 
+      function onCompareYearChange() {
+        const ySel = document.getElementById("compareYearSelect");
+        const mSel = document.getElementById("compareMonthSelect");
+        if (!ySel || !mSel) return;
+        const year = ySel.value;
+        const thaiM = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+        const available = getAvailableCompareMonths().filter((ym) => ym.startsWith(year + "-"));
+        const selected = new Set(STATE.compareMonths || []);
+        mSel.innerHTML = available
+          .map((ym) => {
+            const mIdx = parseInt(ym.slice(5, 7), 10) - 1;
+            const mark = selected.has(ym) ? " ✓" : "";
+            return `<option value="${ym}">${thaiM[mIdx]}${mark}</option>`;
+          })
+          .join("");
+      }
+
+      function populateComparePickers() {
+        const ySel = document.getElementById("compareYearSelect");
+        if (!ySel) return;
+        const available = getAvailableCompareMonths();
+        const years = [...new Set(available.map((ym) => ym.slice(0, 4)))].sort((a, b) => Number(b) - Number(a));
+        const curY = ySel.value;
+        ySel.innerHTML = years.map((y) => `<option value="${y}">พ.ศ. ${Number(y) + 543}</option>`).join("");
+        if (curY && years.includes(curY)) ySel.value = curY;
+        onCompareYearChange();
+      }
+
+      function addSelectedCompareMonth() {
+        const mSel = document.getElementById("compareMonthSelect");
+        if (!mSel || !mSel.value) return;
+        const ym = mSel.value;
+        const cur = new Set(STATE.compareMonths || []);
+        if (cur.has(ym)) {
+          toast(`เลือก ${formatMonthShortTh(ym)} ไว้แล้ว`);
+          return;
+        }
+        cur.add(ym);
+        STATE.compareMonths = [...cur].sort().reverse();
+        renderMonthComparison();
+      }
+
       function renderMonthComparison() {
         const card = document.getElementById("monthCompareCard");
         const chipsEl = document.getElementById("compareMonthChips");
@@ -6487,11 +7290,12 @@
         }
         STATE.compareMonths = selected;
 
-        chipsEl.innerHTML = available
-          .map((ym) => {
-            const on = selected.includes(ym);
-            return `<button type="button" class="quick-chip ${on ? "active" : ""}" onclick="toggleCompareMonth('${ym}')">${formatMonthShortTh(ym)}</button>`;
-          })
+        populateComparePickers();
+        chipsEl.innerHTML = selected
+          .slice()
+          .sort()
+          .reverse()
+          .map((ym) => `<button type="button" class="quick-chip active compare-sel-chip" onclick="toggleCompareMonth('${ym}')" title="แตะเพื่อนำออก">${formatMonthShortTh(ym)} <span aria-hidden="true">×</span></button>`)
           .join("");
 
         if (selected.length < 2) {
@@ -6987,6 +7791,17 @@
           );
         }
 
+        if (STATE.logHistoryYear && STATE.logHistoryYear !== "all") {
+          logs = logs.filter(
+            (l) => l.date && String(l.date).slice(0, 4) === STATE.logHistoryYear,
+          );
+        }
+        if (STATE.logHistoryMonth && STATE.logHistoryMonth !== "all") {
+          logs = logs.filter(
+            (l) => l.date && String(l.date).slice(5, 7) === STATE.logHistoryMonth,
+          );
+        }
+
         if (STATE.logFuelFilterVal && STATE.logFuelFilterVal !== "all") {
           logs = logs.filter((l) => l.fuelType === STATE.logFuelFilterVal);
         }
@@ -7017,9 +7832,36 @@
         return logs;
       }
 
+      function populateHistoryYearDropdown() {
+        const sel = document.getElementById("logHistoryYearSelect");
+        if (!sel) return;
+        const years = [...new Set(
+          STATE.logs.map((l) => (l.date ? String(l.date).slice(0, 4) : "")).filter((y) => /^\d{4}$/.test(y)),
+        )].sort((a, b) => Number(b) - Number(a));
+        sel.innerHTML = '<option value="all">ทุกปี</option>' +
+          years.map((y) => `<option value="${y}">${Number(y) + 543}</option>`).join("");
+        if (STATE.logHistoryYear !== "all" && !years.includes(STATE.logHistoryYear)) {
+          STATE.logHistoryYear = "all";
+        }
+        sel.value = STATE.logHistoryYear || "all";
+        const mSel = document.getElementById("logHistoryMonthSelect");
+        if (mSel) mSel.value = STATE.logHistoryMonth || "all";
+      }
+
+      function onLogHistoryDateFilterChange() {
+        const ySel = document.getElementById("logHistoryYearSelect");
+        const mSel = document.getElementById("logHistoryMonthSelect");
+        STATE.logHistoryYear = ySel ? ySel.value : "all";
+        STATE.logHistoryMonth = mSel ? mSel.value : "all";
+        STATE.logPage = 1;
+        updateResetFilterBtn();
+        renderLogHistory();
+      }
+
       // วาดรายการ "ประวัติการเติม" (กรอง + ค้นหา + แบ่งหน้า) — เรียกแยกจากกราฟ
       // เพื่อให้ตอบสนองไวแม้มีประวัติหลักร้อยหลักพันรายการ
       function renderLogHistory() {
+        populateHistoryYearDropdown();
         const allCard = document.getElementById("allLogsCard");
         const countEl = document.getElementById("logFilterCount");
         if (!allCard) return;
@@ -7326,7 +8168,7 @@
               type="button"
               class="btn btn-sm btn-outline"
               style="width:100%; margin-top:12px;"
-              onclick="openView('stats')"
+              onclick="openHistoryTab()"
             >
               ดูทั้งหมด (${sortedLogs.length} รายการ)
             </button>
@@ -7460,14 +8302,19 @@
       function animateCount(el, target, opts) {
         if (!el || target == null || isNaN(target)) return;
         if (el._animRaf) cancelAnimationFrame(el._animRaf);
-        const { decimals = 0, suffixHtml = "", duration = 400, isInt = false } = opts || {};
+        const { decimals = 0, suffixHtml = "", duration = 760, isInt = false, fromRatio = 0.75 } = opts || {};
+        const fromVal = target * fromRatio;
+        const initTxt = isInt ? String(Math.round(fromVal)) : (decimals > 0 ? fmt(fromVal, decimals) : fmt(fromVal));
+        el.innerHTML = initTxt + suffixHtml;
+        const textNode = el.firstChild;
         const start = performance.now();
         const step = (now) => {
           const t = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          const cur = target * eased;
+          const eased = 1 - Math.pow(1 - t, 4);
+          const cur = fromVal + (target - fromVal) * eased;
           const txt = isInt ? String(Math.round(cur)) : (decimals > 0 ? fmt(cur, decimals) : fmt(cur));
-          el.innerHTML = txt + suffixHtml;
+          if (textNode && textNode.nodeType === 3) textNode.nodeValue = txt;
+          else el.innerHTML = txt + suffixHtml;
           if (t < 1) el._animRaf = requestAnimationFrame(step);
           else el._animRaf = 0;
         };
@@ -7476,13 +8323,15 @@
 
       function animateBar(el, pct) {
         if (!el || pct == null) return;
-        const prev = el.style.transition;
+        if (el._barRaf) cancelAnimationFrame(el._barRaf);
         el.style.transition = "none";
         el.style.width = "0%";
-        void el.getBoundingClientRect();
-        el.style.transition = prev || "";
-        requestAnimationFrame(() => {
-          el.style.width = pct + "%";
+        el._barRaf = requestAnimationFrame(() => {
+          el._barRaf = requestAnimationFrame(() => {
+            el._barRaf = 0;
+            el.style.transition = "";
+            el.style.width = pct + "%";
+          });
         });
       }
 
@@ -7490,38 +8339,37 @@
         const n = STATE._heroNums;
         if (!n) return;
         const slideEl = document.querySelector(`.hero-slide[data-slide="${slideIdx}"]`);
+        if (slideEl) {
+          slideEl.classList.remove("is-animating");
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => slideEl.classList.add("is-animating"));
+          });
+        }
         if (slideIdx === 0) {
-          if (slideEl) {
-            slideEl.classList.remove("is-animating");
-            void slideEl.offsetWidth;
-            slideEl.classList.add("is-animating");
-          }
-          animateCount($id("homeCost"), n.cost, { decimals: 0, suffixHtml: "<small> ฿</small>", duration: 380 });
+          animateCount($id("homeCost"), n.cost, { decimals: 0, suffixHtml: "<small> ฿</small>", duration: 750 });
           animateBar($id("walletBarFill"), n.walletBarPct);
-          if (n.walletPct != null) animateCount($id("walletPacePct"), n.walletPct, { isInt: true, suffixHtml: "%", duration: 420 });
-          animateCount($id("walletAvgFill"), n.avgFill, { decimals: 0, suffixHtml: "<small> ฿</small>", duration: 400 });
-          animateCount($id("walletMaxFill"), n.maxFill, { decimals: 0, suffixHtml: "<small> ฿</small>", duration: 420 });
-          animateCount($id("homeCostKm"), n.costKm, { decimals: 2, suffixHtml: "<small> ฿</small>", duration: 420 });
+          if (n.walletPct != null) animateCount($id("walletPacePct"), n.walletPct, { isInt: true, suffixHtml: "%", duration: 780 });
         } else {
-          animateCount($id("heroEffValue"), n.effVal, { decimals: n.effDecimals, suffixHtml: "<small> กม./ล.</small>", duration: 400 });
-          animateCount($id("gaugeValue"), n.latestKml, { decimals: 2, duration: 520 });
+          animateCount($id("heroEffValue"), n.effVal, { decimals: n.effDecimals, suffixHtml: "<small> กม./ล.</small>", duration: 750 });
+          animateCount($id("gaugeValue"), n.latestKml, { decimals: 2, duration: 880, fromRatio: 0.5 });
           const needle = document.querySelector("#gaugeSvgHolder .gauge-needle");
           if (needle) {
+            if (needle._animRaf) cancelAnimationFrame(needle._animRaf);
             const ang = Number(needle.getAttribute("data-angle") || -180);
-            const prevTrans = needle.style.transition;
             needle.style.transition = "none";
             needle.style.transform = `rotate(${-180 - ang}deg)`;
-            void needle.getBoundingClientRect();
-            needle.style.transition = prevTrans || "";
-            needle.style.transform = "rotate(0deg)";
+            needle._animRaf = requestAnimationFrame(() => {
+              needle._animRaf = requestAnimationFrame(() => {
+                needle._animRaf = 0;
+                needle.style.transition = "";
+                needle.style.transform = "rotate(0deg)";
+              });
+            });
           }
           if (n.fuelPct != null) {
             animateBar($id("fuelBarFill"), n.fuelPct);
-            animateCount($id("fuelPctText"), n.fuelPct, { decimals: 0, suffixHtml: "%", duration: 460 });
+            animateCount($id("fuelPctText"), n.fuelPct, { decimals: 0, suffixHtml: "%", duration: 780 });
           }
-          animateCount($id("homeDistance"), n.dist, { decimals: 0, suffixHtml: "<small> กม.</small>", duration: 420 });
-          animateCount($id("homeFills"), n.fills, { isInt: true, suffixHtml: "<small> ครั้ง</small>", duration: 360 });
-          animateCount($id("fuelTotalLiters"), n.liters, { decimals: 1, suffixHtml: "<small> ล.</small>", duration: 420 });
         }
       }
 
@@ -8080,8 +8928,27 @@
       window.addEventListener("scroll", hideChartTooltips, { passive: true });
     </script>
     <script>
-      if ("serviceWorker" in navigator)
-        window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          const hadController = !!navigator.serviceWorker.controller;
+          let swReloading = false;
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (!hadController || swReloading) return;
+            swReloading = true;
+            if (typeof toast === "function") toast("อัปเดตเวอร์ชันใหม่แล้ว");
+            setTimeout(() => window.location.reload(), 450);
+          });
+          navigator.serviceWorker
+            .register("sw.js", { updateViaCache: "none" })
+            .then((reg) => {
+              reg.update().catch(() => {});
+              document.addEventListener("visibilitychange", () => {
+                if (document.visibilityState === "visible") reg.update().catch(() => {});
+              });
+            })
+            .catch(() => {});
+        });
+      }
     </script>
   </body>
 </html>
