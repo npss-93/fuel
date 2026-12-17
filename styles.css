@@ -138,6 +138,10 @@ a {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+[data-theme="light"] .topbar {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 .brand {
   display: flex;
@@ -5806,6 +5810,13 @@ body[data-glass="liquid"][data-theme="light"] .log-card-note {
 
 /* Liquid Glass Bottom Navigation & Crystal Droplet Pill (unchanged shape) */
 body[data-glass="liquid"] .bottom-nav-inner {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body[data-glass="liquid"] .bottom-nav-inner::before {
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, calc(0.02 + var(--glass-t, 0.2) * 0.08)),
@@ -5813,31 +5824,21 @@ body[data-glass="liquid"] .bottom-nav-inner {
   );
   backdrop-filter: blur(var(--glass-blur, 4.8px)) saturate(185%) brightness(0.92);
   -webkit-backdrop-filter: blur(var(--glass-blur, 4.8px)) saturate(185%) brightness(0.92);
-  border-width: 1px;
-  border-style: solid;
-  border-top-color: rgba(255, 255, 255, 0.28);
-  border-left-color: rgba(255, 255, 255, 0.16);
-  border-right-color: rgba(255, 255, 255, 0.05);
-  border-bottom-color: rgba(0, 0, 0, 0.48);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
-    inset 0.5px 0.75px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.32),
-    0 10px 28px rgba(0, 0, 0, 0.36);
+    inset 0 0.75px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.32);
 }
-body[data-glass="liquid"][data-theme="light"] .bottom-nav-inner {
+body[data-glass="liquid"][data-theme="light"] .bottom-nav-inner::before {
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, calc(0.24 + var(--glass-t, 0.2) * 0.42)),
     rgba(255, 255, 255, calc(0.08 + var(--glass-t, 0.2) * 0.26))
   );
-  border-top-color: rgba(255, 255, 255, 0.92);
-  border-left-color: rgba(255, 255, 255, 0.74);
-  border-right-color: rgba(255, 255, 255, 0.28);
-  border-bottom-color: rgba(15, 23, 42, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow:
-    inset 0.5px 0.75px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -2px 5px rgba(15, 23, 42, 0.06),
-    0 10px 26px rgba(15, 23, 42, 0.1);
+    inset 0 0.75px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -2px 5px rgba(15, 23, 42, 0.06);
 }
 body[data-glass="liquid"] .nav-pill {
   background: transparent;
@@ -5879,16 +5880,6 @@ body[data-glass="liquid"] .nav-pill::before {
   transform-origin: center;
   transition: transform 0.22s ease, width 0.22s ease, border-radius 0.22s ease;
 }
-body[data-glass="liquid"] .nav-pill::after {
-  content: "";
-  position: absolute;
-  inset: 2px 6px auto 6px;
-  height: 40%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  opacity: 0;
-  pointer-events: none;
-}
 body[data-glass="liquid"][data-theme="light"] .nav-pill::before {
   background: radial-gradient(
     ellipse 90% 80% at 32% 18%,
@@ -5911,9 +5902,6 @@ body[data-glass="liquid"][data-theme="light"] .nav-pill::before {
 }
 body[data-glass="liquid"] .nav-pill.is-gliding::before {
   animation: liquidPillRoll 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-body[data-glass="liquid"] .nav-pill.is-gliding::after {
-  animation: liquidPillGlint 0.54s ease-out forwards;
 }
 @keyframes liquidPillRoll {
   0% {
@@ -5940,19 +5928,6 @@ body[data-glass="liquid"] .nav-pill.is-gliding::after {
     width: 100%;
     border-radius: 18px;
     transform: translateX(-50%) translateY(0) scale(1) skewX(0deg);
-  }
-}
-@keyframes liquidPillGlint {
-  0% {
-    opacity: 0;
-    transform: translateX(calc(var(--glide-dir, 1) * -14px));
-  }
-  40% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(calc(var(--glide-dir, 1) * 14px));
   }
 }
 body[data-glass="liquid"] .nav-btn {
@@ -6143,26 +6118,26 @@ body[data-glass="liquid"] .input-wrap .suffix {
 body[data-glass="liquid"] .topbar {
   background: linear-gradient(
     180deg,
-    rgba(10, 14, 24, calc(0.24 + var(--glass-t, 0.2) * 0.24)),
-    rgba(255, 255, 255, calc(0.01 + var(--glass-t, 0.2) * 0.05))
+    rgba(10, 14, 24, calc(0.28 + var(--glass-t, 0.2) * 0.26)),
+    rgba(16, 22, 36, calc(0.14 + var(--glass-t, 0.2) * 0.16))
   );
-  backdrop-filter: blur(var(--glass-blur, 4.8px)) saturate(185%) brightness(0.94);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 4.8px)) saturate(185%) brightness(0.94);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(calc(var(--glass-blur, 4.8px) + 4px)) saturate(195%) brightness(0.95);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur, 4.8px) + 4px)) saturate(195%) brightness(0.95);
+  border-bottom: none;
   box-shadow:
-    inset 0 -0.75px 0 rgba(255, 255, 255, 0.16),
-    0 6px 20px rgba(0, 0, 0, 0.18);
+    0 12px 28px rgba(0, 0, 0, 0.4),
+    0 3px 10px rgba(0, 0, 0, 0.24);
 }
 body[data-glass="liquid"][data-theme="light"] .topbar {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, calc(0.26 + var(--glass-t, 0.2) * 0.42)),
-    rgba(255, 255, 255, calc(0.08 + var(--glass-t, 0.2) * 0.26))
+    rgba(255, 255, 255, calc(0.34 + var(--glass-t, 0.2) * 0.42)),
+    rgba(255, 255, 255, calc(0.14 + var(--glass-t, 0.2) * 0.26))
   );
-  border-bottom: 1px solid rgba(255, 255, 255, 0.86);
+  border-bottom: none;
   box-shadow:
-    inset 0 -0.75px 0 #ffffff,
-    0 6px 18px rgba(15, 23, 42, 0.06);
+    0 10px 26px rgba(15, 23, 42, 0.12),
+    0 3px 8px rgba(15, 23, 42, 0.06);
 }
 
 body[data-glass="liquid"] .car-chip,
@@ -6653,21 +6628,8 @@ body[data-glass="liquid"][data-theme="light"] .segmented .seg-pill::before {
     inset -1px -1.5px 2px rgba(15, 23, 42, 0.06),
     0 3px 10px rgba(15, 23, 42, 0.1);
 }
-body[data-glass="liquid"] .segmented .seg-pill::after {
-  content: "";
-  position: absolute;
-  inset: 2px 6px auto 6px;
-  height: 40%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  opacity: 0;
-  pointer-events: none;
-}
 body[data-glass="liquid"] .segmented .seg-pill.is-gliding::before {
   animation: liquidSegRoll 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-body[data-glass="liquid"] .segmented .seg-pill.is-gliding::after {
-  animation: liquidPillGlint 0.52s ease-out forwards;
 }
 @keyframes liquidSegRoll {
   0% {
