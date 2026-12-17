@@ -783,7 +783,7 @@
                   class="log-month-select"
                   onchange="onLogFuelFilterChange(this.value)"
                 >
-                  <option value="all">น้ำมันทุกชนิด</option>
+                  <option value="all">ทุกชนิด</option>
                 </select>
                 <i class="fas fa-chevron-down log-month-chev"></i>
               </div>
@@ -994,6 +994,43 @@
                 </div>
 
                 <div class="expense-group-row">
+                  <div class="toggle-row">
+                    <div>
+                      <div class="tl">ธีม Liquid Glass</div>
+                      <div class="ts">กระจกใสสะท้อนแสงสไตล์ iOS (ใช้ได้ทั้งโหมดมืด/สว่าง)</div>
+                    </div>
+                    <label class="switch"
+                      ><input
+                        type="checkbox"
+                        id="liquidGlassSwitch"
+                        onchange="setGlassFromSwitch()" /><span class="slider"></span
+                    ></label>
+                  </div>
+                </div>
+
+                <div class="expense-group-row" id="liquidGlassAlphaRow" style="display:none">
+                  <div class="field">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                      <label for="liquidGlassAlphaRange" style="margin:0">ความขุ่น / ความโปร่งใสของแก้ว</label>
+                      <span class="mono" id="liquidGlassAlphaLabel" style="font-size:12px;color:var(--accent);font-weight:700">20%</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="liquidGlassAlphaRange"
+                      min="0"
+                      max="100"
+                      step="5"
+                      value="20"
+                      oninput="setGlassAlpha(this.value)"
+                      style="width:100%;accent-color:var(--accent);cursor:pointer" />
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);margin-top:2px">
+                      <span>ใสเป็นแก้ว (0%)</span>
+                      <span>ฝ้าขุ่น (100%)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="expense-group-row">
                   <div class="field">
                     <label>ธีมสีหลัก</label>
                     <div class="theme-swatch-grid" id="colorThemePicker"></div>
@@ -1140,22 +1177,47 @@
               <div class="section-title">เกี่ยวกับ</div>
               <div class="card">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px">
-                  <span style="font-weight: 700; font-size: 15px">Full Fuel V3.1</span>
+                  <span style="font-weight: 700; font-size: 15px">Full Fuel V1.2</span>
                   <span class="pill good">PWA Ready</span>
                 </div>
                 <div class="ts" style="color: var(--text-muted); font-size: 12.5px; line-height: 1.6">
                   แอปบันทึกการเติมน้ำมัน คำนวณอัตราสิ้นเปลือง และติดตามทริป รองรับมือถือ แท็บเล็ต และคอมพิวเตอร์ เก็บข้อมูลใน Google Sheets และ Firebase
                 </div>
-                <details style="margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px">
-                  <summary style="cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent)">
-                    ✨ สรุปรายการอัปเดตทั้งหมดใน V3.1
+
+                <details open style="margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px">
+                  <summary style="cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--accent); display: flex; align-items: center; justify-content: space-between">
+                    <span>V1.2 — เวอร์ชันล่าสุด</span>
+                    <span class="pill accent" style="font-size: 10px; padding: 1px 7px">ล่าสุด</span>
                   </summary>
                   <ul style="margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--text-muted); line-height: 1.65">
-                    <li><b>V3.1 ล่าสุด:</b> เอฟเฟกต์ดูดลงถังขยะ macOS Genie + ปุ่มกู้คืนจากถังขยะพร้อมวงแหวนนับถอยหลัง, แอนิเมชันยุบเข้า-ออกปุ่มตู้ปั๊มน้ำมันพร้อมเขย่าดูด, บันทึกทันทีด้วย Enter/ถัดไปบน Android (ไม่สนลำดับช่อง), การ์ดประวัติ 3 เลเยอร์, ตัวกรองเดือน/ปีแยกในแท็บประวัติ &amp; เปรียบเทียบ, ปุ่มคืนค่าโรงงาน และอัปเดต PWA อัตโนมัติ</li>
-                    <li><b>UI &amp; Responsive ใหม่ทั้งหมด:</b> ปรับโฉมสไตล์บันทึกรายรับรายจ่าย รองรับหน้าจอมือถือ แท็บเล็ต และคอมพิวเตอร์ พร้อมปรับขนาดฟอนต์และเลย์เอาต์</li>
-                    <li><b>หน้าภาพรวม (Hero &amp; กราฟ):</b> การ์ด Hero สลับโหมด Wallet ↔ Gauge แบบ Swipe วนลูป พร้อมแอนิเมชันธนบัตร เข็มเกจ นับตัวเลข และแถบโหลด, ตัวเลือกเดือนแบบ Swipe/แยกเดือน-ปี และกราฟแนวโน้ม 3 โหมด</li>
-                    <li><b>แถบเมนูล่างใหม่:</b> ไอคอน Dashboard 4 ช่อง (ภาพรวม), เส้นทางตัว S (ทริป) และปุ่มกลางรูปตู้ปั๊มน้ำมันแบบมีแอนิเมชัน</li>
-                    <li><b>หน้ารายงาน &amp; ทริป:</b> แยก 3 แท็บชัดเจน, ไทม์ไลน์ทริปกระชับ, เช็คอิน GPS ปัจจุบัน, รับพิกัดที่แชร์จาก Google Maps, ซิงค์ทริประหว่าง Sheets ↔ Firebase และ KWGT Widget ทั้ง 2 ฐานข้อมูล</li>
+                    <li>เพิ่มธีม <b>Liquid Glass</b> สไตล์ iOS กระจกใสสะท้อนแสงพร้อมพื้นหลัง Ambient Mesh (เปิด/ปิดได้ในหน้าตั้งค่า ใช้ได้ทั้งโหมดมืดและโหมดสว่าง)</li>
+                  </ul>
+                </details>
+
+                <details style="margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px">
+                  <summary style="cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text)">
+                    V1.1 — ปรับปรุงความลื่นไหล &amp; ฟีเจอร์อัจฉริยะ
+                  </summary>
+                  <ul style="margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--text-muted); line-height: 1.65">
+                    <li>เอฟเฟกต์ดูดลงถังขยะ macOS Genie พร้อมปุ่มกู้คืนจากถังขยะและวงแหวนนับถอยหลัง</li>
+                    <li>แอนิเมชันยุบหน้าต่างเติมน้ำมันเข้าหลังปุ่มตู้ปั๊มน้ำมัน พร้อมเขย่าดูด</li>
+                    <li>บันทึก/แก้ไขทันทีด้วยการกด Enter หรือปุ่มถัดไปบนมือถือ (กรอกเลขไมล์หรือเงิน/ลิตรก่อนก็ได้)</li>
+                    <li>การ์ดรายการประวัติแบบแยกใบ 3 เลเยอร์ พร้อมตัวกรองเดือน/ปีแยกในแท็บประวัติและเปรียบเทียบ</li>
+                    <li>ระบบสำรองการเชื่อมต่อใน <code>SecureStore</code>, ปุ่มคืนค่าโรงงาน และอัปเดต PWA อัตโนมัติ</li>
+                    <li>แก้ไขหน่วย <code>%</code> บน Hero และคงลำดับรายการราคาน้ำมันไม่ให้สลับด้าน</li>
+                  </ul>
+                </details>
+
+                <details style="margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px">
+                  <summary style="cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text)">
+                    V1.0 — เปิดตัวโฉมใหม่
+                  </summary>
+                  <ul style="margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--text-muted); line-height: 1.65">
+                    <li>ปรับ UI ใหม่ทั้งหมดสไตล์บันทึกรายรับ-รายจ่าย รองรับมือถือ แท็บเล็ต และคอมพิวเตอร์</li>
+                    <li>หน้าภาพรวม: การ์ด Hero สลับโหมด Wallet ↔ Gauge แบบ Swipe วนลูป พร้อมแอนิเมชันและกราฟ 3 โหมด</li>
+                    <li>แถบเมนูล่างใหม่: ไอคอน Dashboard 4 ช่อง (ภาพรวม), เส้นทางตัว S (ทริป) และปุ่มตู้ปั๊มน้ำมัน</li>
+                    <li>หน้ารายงาน 3 แท็บ (สรุป &amp; กราฟ, เปรียบเทียบแบบ Scoreboard, ประวัติ) และปัดซ้าย-ขวา (ลบ/แก้ไข)</li>
+                    <li>หน้าทริป: ไทม์ไลน์กระชับ เช็คอิน GPS ปัจจุบัน, รับลิงก์แชร์ Google Maps, ซิงค์ทริปและ KWGT Widget</li>
                   </ul>
                 </details>
               </div>
@@ -1980,6 +2042,10 @@
         fbAuth: "",
         settingsTab: null, // แท็บที่กำลังเปิดดูในหน้าตั้งค่า (ไม่เกี่ยวกับแหล่งที่ใช้งานจริง)
         theme: localStorage.getItem("ff_theme") || "dark",
+        glass: localStorage.getItem("ff_glass") || "off",
+        glassAlpha: Number.isFinite(parseInt(localStorage.getItem("ff_glass_alpha"), 10))
+          ? Math.max(0, Math.min(100, parseInt(localStorage.getItem("ff_glass_alpha"), 10)))
+          : 20,
         colorTheme: localStorage.getItem("ff_color_theme") || "orange",
         uiScale: localStorage.getItem("ff_ui_scale") || "normal",
         cars: [],
@@ -2300,7 +2366,18 @@
       window.addEventListener("DOMContentLoaded", init);
 
       async function init() {
+        document.documentElement.setAttribute("data-theme", STATE.theme);
         document.body.setAttribute("data-theme", STATE.theme);
+        if (STATE.glass === "liquid") {
+          document.documentElement.setAttribute("data-glass", "liquid");
+          document.body.setAttribute("data-glass", "liquid");
+        } else {
+          document.documentElement.removeAttribute("data-glass");
+          document.body.removeAttribute("data-glass");
+        }
+        const glassSw = document.getElementById("liquidGlassSwitch");
+        if (glassSw) glassSw.checked = STATE.glass === "liquid";
+        applyGlassAlpha();
         document.getElementById("themeToggle").textContent =
           STATE.theme === "dark" ? "🌙" : "☀️";
         document.getElementById("darkModeSwitch").checked =
@@ -2308,6 +2385,7 @@
         document.body.setAttribute("data-color-theme", STATE.colorTheme);
         applyResponsivePrefs();
         renderColorThemePicker();
+        requestAnimationFrame(() => syncAllSegmentedPills(true));
         try {
           await loadSecrets();
         } catch (e) {
@@ -3010,17 +3088,28 @@
       // (คำนวณด้วย CSS ล้วนไม่ได้ เพราะมี .nav-fab แทรกกลางแถบทำให้ระยะห่าง
       // แต่ละปุ่มไม่เท่ากัน) skipAnimation=true ใช้ตอนจัดตำแหน่งครั้งแรก/หลัง
       // resize เพื่อไม่ให้เห็น pill ไถลมาจากตำแหน่งเดิมแบบผิดที่ผิดทาง
+      let navPillGlideTimer;
       function updateNavPill(skipAnimation) {
         const pill = document.getElementById("navPill");
         const inner = document.querySelector(".bottom-nav-inner");
         const activeBtn = document.querySelector(".nav-btn.active");
         if (!pill || !inner || !activeBtn) return;
-        const innerRect = inner.getBoundingClientRect();
-        const btnRect = activeBtn.getBoundingClientRect();
-        const x = btnRect.left - innerRect.left;
+        const x = activeBtn.offsetLeft;
+        const w = activeBtn.offsetWidth;
+        const prevX = pill.dataset.lastX !== undefined ? parseFloat(pill.dataset.lastX) : x;
+        pill.dataset.lastX = String(x);
+        const nextTransform = `translateX(${x}px)`;
         if (skipAnimation) pill.style.transition = "none";
-        pill.style.width = btnRect.width + "px";
-        pill.style.transform = `translateX(${x}px)`;
+        pill.style.width = w + "px";
+        pill.style.transform = nextTransform;
+        if (!skipAnimation && x !== prevX && STATE.glass === "liquid") {
+          pill.style.setProperty("--glide-dir", x > prevX ? "1" : "-1");
+          pill.classList.remove("is-gliding");
+          void pill.offsetWidth;
+          pill.classList.add("is-gliding");
+          clearTimeout(navPillGlideTimer);
+          navPillGlideTimer = setTimeout(() => pill.classList.remove("is-gliding"), 560);
+        }
         if (skipAnimation) {
           // บังคับ reflow ก่อนคืนค่า transition กลับ ไม่งั้นครั้งถัดไปที่ pill
           // ขยับจะไม่มี animation ไปด้วย (browser อาจ batch การเปลี่ยน style ไว้)
@@ -3031,7 +3120,52 @@
       let navPillResizeTimer;
       window.addEventListener("resize", () => {
         clearTimeout(navPillResizeTimer);
-        navPillResizeTimer = setTimeout(() => updateNavPill(true), 120);
+        navPillResizeTimer = setTimeout(() => {
+          updateNavPill(true);
+          syncAllSegmentedPills(true);
+        }, 120);
+      });
+
+      function syncSegmentedPill(seg, skipAnimation) {
+        if (!seg) return;
+        const activeBtn = seg.querySelector("button.active");
+        if (!activeBtn || seg.offsetWidth === 0) return;
+        let pill = seg.querySelector(":scope > .seg-pill");
+        if (!pill) {
+          pill = document.createElement("div");
+          pill.className = "seg-pill";
+          seg.prepend(pill);
+          skipAnimation = true;
+        }
+        seg.classList.add("has-seg-pill");
+        const x = activeBtn.offsetLeft;
+        const w = activeBtn.offsetWidth;
+        const prevX = pill.dataset.lastX !== undefined ? parseFloat(pill.dataset.lastX) : x;
+        pill.dataset.lastX = String(x);
+        if (skipAnimation) pill.style.transition = "none";
+        pill.style.width = w + "px";
+        pill.style.transform = `translateX(${x}px)`;
+        if (!skipAnimation && x !== prevX && STATE.glass === "liquid") {
+          pill.style.setProperty("--glide-dir", x > prevX ? "1" : "-1");
+          pill.classList.remove("is-gliding");
+          void pill.offsetWidth;
+          pill.classList.add("is-gliding");
+          clearTimeout(pill._glideTimer);
+          pill._glideTimer = setTimeout(() => pill.classList.remove("is-gliding"), 540);
+        }
+        if (skipAnimation) {
+          void pill.offsetWidth;
+          pill.style.transition = "";
+        }
+      }
+      function syncAllSegmentedPills(skipAnimation) {
+        document.querySelectorAll(".segmented").forEach((seg) => syncSegmentedPill(seg, skipAnimation));
+      }
+      document.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest(".segmented button") : null;
+        if (!btn) return;
+        const seg = btn.closest(".segmented");
+        if (seg) requestAnimationFrame(() => syncSegmentedPill(seg, false));
       });
 
       // ---------------- Navigation ----------------
@@ -3058,6 +3192,7 @@
               b.classList.toggle("active", b.dataset.nav === navTarget),
             );
           updateNavPill(); // ไถล pill พื้นหลังไปหาแท็บที่ active ตัวใหม่
+          requestAnimationFrame(() => syncAllSegmentedPills(true));
           // ออกจากหน้าฟอร์มโดยไม่กดยกเลิก ให้ถือว่ายกเลิกการแก้ไขไปด้วย
           if (name !== "log") STATE.editingLogId = null;
           if (name === "log") prepareLogForm();
@@ -3338,7 +3473,18 @@
         applyTheme();
       }
       function applyTheme() {
+        document.documentElement.setAttribute("data-theme", STATE.theme);
         document.body.setAttribute("data-theme", STATE.theme);
+        if (STATE.glass === "liquid") {
+          document.documentElement.setAttribute("data-glass", "liquid");
+          document.body.setAttribute("data-glass", "liquid");
+        } else {
+          document.documentElement.removeAttribute("data-glass");
+          document.body.removeAttribute("data-glass");
+        }
+        const glassSw = document.getElementById("liquidGlassSwitch");
+        if (glassSw) glassSw.checked = STATE.glass === "liquid";
+        applyGlassAlpha();
         document.getElementById("themeToggle").textContent =
           STATE.theme === "dark" ? "🌙" : "☀️";
         document.getElementById("darkModeSwitch").checked =
@@ -3346,6 +3492,41 @@
         localStorage.setItem("ff_theme", STATE.theme);
         if (STATE.homeTrendChart) renderHomeChart();
         if (STATE.costChart) renderStats();
+      }
+      function setGlassFromSwitch() {
+        const sw = document.getElementById("liquidGlassSwitch");
+        STATE.glass = sw && sw.checked ? "liquid" : "off";
+        if (STATE.glass === "liquid") {
+          document.documentElement.setAttribute("data-glass", "liquid");
+          document.body.setAttribute("data-glass", "liquid");
+        } else {
+          document.documentElement.removeAttribute("data-glass");
+          document.body.removeAttribute("data-glass");
+        }
+        localStorage.setItem("ff_glass", STATE.glass);
+        applyGlassAlpha();
+        requestAnimationFrame(() => syncAllSegmentedPills(true));
+      }
+      function setGlassAlpha(val) {
+        const n = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+        STATE.glassAlpha = n;
+        localStorage.setItem("ff_glass_alpha", String(n));
+        applyGlassAlpha();
+      }
+      function applyGlassAlpha() {
+        const n = Number.isFinite(STATE.glassAlpha) ? STATE.glassAlpha : 20;
+        const t = n / 100;
+        document.body.style.setProperty("--glass-t", t.toFixed(2));
+        document.body.style.setProperty("--glass-blur", (2 + t * 14).toFixed(1) + "px");
+        const row = document.getElementById("liquidGlassAlphaRow");
+        if (row) row.style.display = STATE.glass === "liquid" ? "" : "none";
+        const range = document.getElementById("liquidGlassAlphaRange");
+        if (range) {
+          range.value = String(n);
+          range.style.setProperty("--range-pct", n + "%");
+        }
+        const lbl = document.getElementById("liquidGlassAlphaLabel");
+        if (lbl) lbl.textContent = n + "%";
       }
 
       // ---------------- Color theme (accent) ----------------
@@ -3379,6 +3560,7 @@
         document.body.setAttribute("data-color-theme", STATE.colorTheme);
         localStorage.setItem("ff_color_theme", STATE.colorTheme);
         renderColorThemePicker();
+        requestAnimationFrame(() => syncAllSegmentedPills(true));
         if (STATE.costChart) renderStats();
       }
 
@@ -4163,8 +4345,7 @@
         const isEdit = !!carId;
         // รีเซ็ตปุ่มบันทึกให้กลับมาเป็นปุ่มปกติทุกครั้งที่เปิดหน้านี้ขึ้นมาใหม่
         const saveBtn = document.getElementById("saveCarBtn");
-        if (saveBtn)
-          saveBtn.classList.remove("is-loading", "is-success", "is-error");
+        if (saveBtn) resetBtnMorph(saveBtn);
         document.getElementById("carModalTitle").textContent = isEdit
           ? "แก้ไขรถ"
           : "เพิ่มรถคันใหม่";
@@ -4218,7 +4399,7 @@
 
         const btn = document.getElementById("saveCarBtn");
         btn.disabled = true;
-        btn.classList.add("is-loading");
+        startBtnMorph(btn);
         try {
           if (id) {
             payload.id = id;
@@ -4243,7 +4424,7 @@
           btn.classList.add("is-error");
           toast("เกิดข้อผิดพลาด: " + err.message);
           await new Promise((r) => setTimeout(r, 3000)); // ให้เวลาเห็นเครื่องหมาย ✕ ก่อนคืนกลับเป็นปุ่มปกติ
-          btn.classList.remove("is-error");
+          resetBtnMorph(btn);
         } finally {
           btn.disabled = false;
         }
@@ -4578,22 +4759,42 @@
 
       // ----- Animation ระหว่างรอ -----
       const morphInner = (label) => `<span class="btn-spinner"></span><span class="btn-check"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></svg></span><span class="btn-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><span class="btn-label-text">${label}</span>`;
+      function startBtnMorph(btn) {
+        if (!btn) return;
+        const w = btn.offsetWidth;
+        if (w > 56) {
+          btn.style.width = w + "px";
+          btn.style.maxWidth = w + "px";
+          btn.style.flex = "0 0 auto";
+          void btn.offsetWidth;
+        }
+        btn.classList.remove("is-success", "is-error");
+        btn.classList.add("is-loading");
+      }
+      function resetBtnMorph(btn) {
+        if (!btn) return;
+        btn.classList.remove("is-loading", "is-success", "is-error");
+        btn.style.width = "";
+        btn.style.maxWidth = "";
+        btn.style.flex = "";
+      }
       // ปุ่มหมุนเป็นวงกลม → ✓ (สำเร็จ) หรือ ✕ (ผิดพลาด แล้วโยน error ต่อให้ผู้เรียกแสดง toast)
       async function morph(btn, fn) {
         btn.disabled = true;
-        btn.classList.remove("is-success", "is-error");
-        btn.classList.add("is-loading");
+        startBtnMorph(btn);
+        const minMorphDelay = sleep(520);
         try {
-          const r = await fn();
+          const [r] = await Promise.all([fn(), minMorphDelay]);
           btn.classList.remove("is-loading");
           btn.classList.add("is-success");
           await sleep(650);
           return r;
         } catch (e) {
+          await minMorphDelay;
           btn.classList.remove("is-loading");
           btn.classList.add("is-error");
           await sleep(1300);
-          btn.classList.remove("is-error");
+          resetBtnMorph(btn);
           throw e;
         } finally { btn.disabled = false; }
       }
@@ -4909,7 +5110,7 @@
         $id("tripModalTitle").textContent = id ? "แก้ไข Trip" : "เริ่ม Trip ใหม่";
         $id("tripNameInput").value = id ? tripById(id).name : "";
         const sb = $id("saveTripBtn");
-        sb.classList.remove("is-loading", "is-success", "is-error"); sb.disabled = false;
+        resetBtnMorph(sb); sb.disabled = false;
         $id("tripCarField").style.display = id ? "block" : "none";
         if (id) {
           $id("tripCarSelect").innerHTML = STATE.cars.map((c) => `<option value="${escapeHtml(String(c.id))}">${escapeHtml(c.name)}</option>`).join("");
@@ -5286,7 +5487,7 @@
         $id("pointModalTitle").textContent = (p ? "แก้ไข" : "เพิ่ม") + (isStart ? "จุดเริ่มต้น" : "จุดแวะ");
         $id("ptArriveLabel").textContent = isStart ? "เวลาเริ่มต้น" : "เวลาถึง";
         const sb = $id("savePointBtn");
-        sb.classList.remove("is-loading", "is-success", "is-error"); sb.disabled = false;
+        resetBtnMorph(sb); sb.disabled = false;
         const sel = $id("ptFuelType");
         sel.innerHTML = (STATE.oilPrices && STATE.oilPrices.list ? STATE.oilPrices.list.map((o) => o.name) : [])
           .concat(car && car.fuelType ? [car.fuelType] : [])
@@ -6089,7 +6290,7 @@
         const submitBtn = document.getElementById("submitLogBtn");
         if (submitBtn) {
           submitBtn.style.transition = "none";
-          submitBtn.classList.remove("is-loading", "is-success", "is-error");
+          resetBtnMorph(submitBtn);
           void submitBtn.offsetWidth;
           submitBtn.style.transition = "";
         }
@@ -6944,7 +7145,8 @@
         const btnText = document.getElementById("submitLogText");
         const wasEditing = isEditing;
         btn.disabled = true;
-        btn.classList.add("is-loading");
+        startBtnMorph(btn);
+        const minMorphDelay = new Promise((r) => setTimeout(r, 560));
         try {
           if (isEditing) {
             await apiPost("updateFuelLog", payload);
@@ -6956,6 +7158,7 @@
           await refreshLogs(carId);
           populateMainMonthDropdown();
           renderCarChip();
+          await minMorphDelay;
 
           // โชว์ปุ่มเป็นวงกลม ✓ ค้างไว้แบบนั้น ไม่ต้องเปลี่ยนกลับเป็นปุ่มเดิม
           // จะถูกซ่อนไปพร้อมกับตอนที่หน้า "เพิ่มรายการ" ปิดตัวลงเอง
@@ -6981,7 +7184,7 @@
           btn.classList.add("is-error");
           toast("บันทึกไม่สำเร็จ: " + err.message);
           await new Promise((r) => setTimeout(r, 900)); // ให้เวลาเห็นเครื่องหมาย ✕ ก่อนคืนกลับเป็นปุ่มปกติ
-          btn.classList.remove("is-error");
+          resetBtnMorph(btn);
         } finally {
           btn.disabled = false;
           btnText.textContent = STATE.editingLogId
@@ -7099,7 +7302,7 @@
         const cur = STATE.logFuelFilterVal || "all";
         const types = [...new Set(STATE.logs.map((l) => l.fuelType).filter(Boolean))];
         sel.innerHTML =
-          '<option value="all">น้ำมันทุกชนิด</option>' +
+          '<option value="all">ทุกชนิด</option>' +
           types.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
         sel.value = types.includes(cur) ? cur : "all";
         STATE.logFuelFilterVal = sel.value;
@@ -7760,7 +7963,7 @@
         ];
 
         select.innerHTML =
-          `<option value="all">ทุกเดือน (${STATE.logs.length} รายการ)</option>` +
+          `<option value="all">ทุกเดือน (${STATE.logs.length})</option>` +
           sortedMonths
             .map((m) => {
               const [yyyy, mm] = m.split("-");
@@ -8925,6 +9128,43 @@
         });
       }
       window.addEventListener("scroll", hideChartTooltips, { passive: true });
+
+      (function initGlassScrollThumb() {
+        const thumb = document.createElement("div");
+        thumb.className = "glass-scroll-thumb";
+        thumb.id = "glassScrollThumb";
+        thumb.setAttribute("aria-hidden", "true");
+        document.body.appendChild(thumb);
+        let hideTimer = null;
+        function update() {
+          if (STATE.glass !== "liquid") {
+            thumb.classList.remove("is-visible");
+            return;
+          }
+          const doc = document.documentElement;
+          const sh = doc.scrollHeight;
+          const vh = window.innerHeight;
+          const maxScroll = sh - vh;
+          if (maxScroll <= 6) {
+            thumb.classList.remove("is-visible");
+            return;
+          }
+          const pad = 10;
+          const trackH = vh - pad * 2;
+          const h = Math.max(38, Math.round((vh / sh) * trackH));
+          const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+          const y = pad + ratio * (trackH - h);
+          thumb.style.height = h + "px";
+          thumb.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+          thumb.classList.add("is-visible");
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => thumb.classList.remove("is-visible"), 900);
+        }
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", () => {
+          if (thumb.classList.contains("is-visible")) update();
+        }, { passive: true });
+      })();
     </script>
     <script>
       if ("serviceWorker" in navigator) {
